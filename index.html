@@ -405,7 +405,7 @@
             </div>
           </div>
 
-          <div class="row g-2 align-items-end mt-2 pt-2 border-top">
+        <div class="row g-2 align-items-end mt-2 pt-2 border-top">
             <div class="col-md-2">
               <label class="form-label fw-semibold small mb-1">Jornadas Práctica</label>
               <select id="selNumJornadas" class="form-select form-select-sm">
@@ -413,20 +413,32 @@
                 <option value="3">3 Jornadas</option>
               </select>
             </div>
+
             <div class="col-md-3" id="wrapJor1">
-              <label class="form-label fw-semibold small mb-1">Primer Jornada</label>
-              <input type="text" id="fmtJor1" class="form-control form-control-sm text-uppercase" placeholder="Ej. 11/11/2026-15/11/2026">
+              <label class="form-label fw-semibold small mb-1">Primer Jornada (Inicio / Fin)</label>
+              <div class="input-group input-group-sm">
+                <input type="date" id="fmtJor1Ini" class="form-control">
+                <input type="date" id="fmtJor1Fin" class="form-control">
+              </div>
             </div>
+
             <div class="col-md-3" id="wrapJor2">
-              <label class="form-label fw-semibold small mb-1">Segunda Jornada</label>
-              <input type="text" id="fmtJor2" class="form-control form-control-sm text-uppercase" placeholder="Ej. 23/11/2026-04/12/2026">
+              <label class="form-label fw-semibold small mb-1">Segunda Jornada (Inicio / Fin)</label>
+              <div class="input-group input-group-sm">
+                <input type="date" id="fmtJor2Ini" class="form-control">
+                <input type="date" id="fmtJor2Fin" class="form-control">
+              </div>
             </div>
+
             <div class="col-md-4 d-none" id="wrapJor3">
-              <label class="form-label fw-semibold small mb-1">Tercer Jornada</label>
-              <input type="text" id="fmtJor3" class="form-control form-control-sm text-uppercase" placeholder="Ej. 11/01/2027-15/01/2027">
+              <label class="form-label fw-semibold small mb-1">Tercer Jornada (Inicio / Fin)</label>
+              <div class="input-group input-group-sm">
+                <input type="date" id="fmtJor3Ini" class="form-control">
+                <input type="date" id="fmtJor3Fin" class="form-control">
+              </div>
             </div>
           </div>
-
+          
           <div class="d-flex flex-wrap gap-2 mt-3">
             <button id="btnVistaPreviaGpal" class="btn btn-primary fw-semibold">Vista Previa Grupal</button>
             <button id="btnImprimirGpal" class="btn btn-success fw-semibold">Imprimir / PDF Grupal</button>
@@ -1859,37 +1871,41 @@ function actualizarComboGruposFormato() {
       ? '<option value="">-- Grupo --</option>' + gruposUnicos.map(g => `<option value="${g}">${g}</option>`).join('')
       : '<option value="">-- Sin grupos capturados --</option>';
   }
-
-  function formatearRangoJornada(texto) {
-    const limpio = String(texto || '').trim().toUpperCase();
-    if (!limpio) return '';
+function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
+    if (!fechaIniISO && !fechaFinISO) return '';
 
     const MESES = [
       '', 'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
       'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
     ];
 
-    const match = limpio.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\s*[\-–aA]+\s*(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (!match) return limpio;
+    const parsearISO = (iso) => {
+      const [y, m, d] = String(iso || '').split('-');
+      if (!y || !m || !d) return null;
+      return { d: parseInt(d, 10), m: parseInt(m, 10), y };
+    };
 
-    const d1 = parseInt(match[1], 10);
-    const m1 = parseInt(match[2], 10);
-    const y1 = match[3];
-    const d2 = parseInt(match[4], 10);
-    const m2 = parseInt(match[5], 10);
-    const y2 = match[6];
+    const f1 = parsearISO(fechaIniISO);
+    const f2 = parsearISO(fechaFinISO);
 
-    if (!MESES[m1] || !MESES[m2]) return limpio;
+    // Si solo eligieron una fecha (jornada de 1 solo día)
+    if (f1 && !f2) return `${f1.d} DE ${MESES[f1.m]} DE ${f1.y}`;
+    if (!f1 && f2) return `${f2.d} DE ${MESES[f2.m]} DE ${f2.y}`;
 
-    if (y1 === y2 && m1 === m2) {
-      return `DEL ${d1} AL ${d2} DE ${MESES[m1]} DE ${y1}`;
+    if (f1.y === f2.y && f1.m === f2.m && f1.d === f2.d) {
+      return `${f1.d} DE ${MESES[f1.m]} DE ${f1.y}`;
     }
-    if (y1 === y2) {
-      return `DEL ${d1} DE ${MESES[m1]} AL ${d2} DE ${MESES[m2]} DE ${y1}`;
+    if (f1.y === f2.y && f1.m === f2.m) {
+      return `DEL ${f1.d} AL ${f2.d} DE ${MESES[f1.m]} DE ${f1.y}`;
     }
-    return `DEL ${d1} DE ${MESES[m1]} DE ${y1} AL ${d2} DE ${MESES[m2]} DE ${y2}`;
+    if (f1.y === f2.y) {
+      return `DEL ${f1.d} DE ${MESES[f1.m]} AL ${f2.d} DE ${MESES[f2.m]} DE ${f1.y}`;
+    }
+    return `DEL ${f1.d} DE ${MESES[f1.m]} DE ${f1.y} AL ${f2.d} DE ${MESES[f2.m]} DE ${f2.y}`;
   }
 
+
+  
   function construirHtmlHorarioGrupal(grupoID, licNombreForzada) {
     const grpClean = String(grupoID || '').trim().toUpperCase();
     const asigsGrupo = (DB.asignaciones || []).filter(a => String(a.GRUPO_ID || '').trim().toUpperCase() === grpClean);
@@ -2014,9 +2030,9 @@ function actualizarComboGruposFormato() {
     };
 
     const numJornadas = Number(document.getElementById('selNumJornadas').value) || 2;
-    const jor1Txt = formatearRangoJornada(document.getElementById('fmtJor1').value);
-    const jor2Txt = formatearRangoJornada(document.getElementById('fmtJor2').value);
-    const jor3Txt = formatearRangoJornada(document.getElementById('fmtJor3').value);
+    const jor1Txt = formatearRangoDesdeDates(document.getElementById('fmtJor1Ini').value, document.getElementById('fmtJor1Fin').value);
+    const jor2Txt = formatearRangoDesdeDates(document.getElementById('fmtJor2Ini').value, document.getElementById('fmtJor2Fin').value);
+    const jor3Txt = formatearRangoDesdeDates(document.getElementById('fmtJor3Ini').value, document.getElementById('fmtJor3Fin').value);
 
     const htmlTablaPracticas = numJornadas === 3
       ? `
@@ -2153,18 +2169,25 @@ function actualizarComboGruposFormato() {
     document.getElementById('wrapGrupoFormato').classList.toggle('d-none', e.target.value !== 'GRUPAL_IND');
   });
 
-  document.getElementById('selNumJornadas').addEventListener('change', e => {
+ document.getElementById('selNumJornadas').addEventListener('change', e => {
     const esTres = (e.target.value === '3');
     document.getElementById('wrapJor3').classList.toggle('d-none', !esTres);
-    if (!esTres) document.getElementById('fmtJor3').value = '';
+    if (!esTres) {
+      document.getElementById('fmtJor3Ini').value = '';
+      document.getElementById('fmtJor3Fin').value = '';
+    }
   });
 
-  ['fmtJor1', 'fmtJor2', 'fmtJor3'].forEach(id => {
-    document.getElementById(id).addEventListener('blur', e => {
-      e.target.value = formatearRangoJornada(e.target.value);
+  [1, 2, 3].forEach(n => {
+    const ini = document.getElementById(`fmtJor${n}Ini`);
+    const fin = document.getElementById(`fmtJor${n}Fin`);
+    ini.addEventListener('change', () => {
+      if (ini.value) {
+        fin.min = ini.value;
+        if (!fin.value || fin.value < ini.value) fin.value = ini.value;
+      }
     });
   });
-
   function generarVistaPreviaIndividual() {
     const modo = document.getElementById('selModoIndividual').value;
     const zona = document.getElementById('zonaImpresionFormatos');
