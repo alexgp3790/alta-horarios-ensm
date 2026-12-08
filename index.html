@@ -2420,7 +2420,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
       const matchLic = (cLic === licNorm || cClave === licNorm || cLic === claveLicNorm || cClave === claveLicNorm);
       const matchTurno = (cTurno === turnoTexto || (turnoTexto === 'MATUTINO' && cTurno === 'M') || (turnoTexto === 'VESPERTINO' && cTurno === 'V'));
       return matchLic && matchTurno;
-    });
+    });    
     const licEnEnsenanza = licObj && licObj.EN_ENSEÑANZA ? String(licObj.EN_ENSEÑANZA).toUpperCase() : lic.toUpperCase();
     const nomLicCatalogo = licObj ? String(licObj.NOM_LIC).trim() : lic;
     const claveLicNorm = licObj ? normalizarTexto(licObj.CVE_LIC) : normalizarTexto(lic);
