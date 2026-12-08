@@ -446,7 +446,6 @@
         </div>
       </div>
 
-      <div id="zonaImpresionFormatos"></div>
     
 
           <!-- BLOQUE 3: PLANTILLAS LIMPIAS EDITABLES (GRUPAL E INDIVIDUAL EN .DOCX) -->
@@ -551,6 +550,8 @@
         </div>
       </div>
 </div>
+      <div id="zonaImpresionFormatos"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
   <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js"></script>
@@ -2405,10 +2406,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
       normalizarTexto(l.CVE_LIC) === normalizarTexto(lic)
     );
     const licEnEnsenanza = licObj && licObj.EN_ENSEÑANZA ? String(licObj.EN_ENSEÑANZA).toUpperCase() : lic.toUpperCase();
-    const nomLicCatalogo = licObj ? String(licObj.NOM_LIC).trim() : lic;
-    const claveLicNorm = licObj ? normalizarTexto(licObj.CVE_LIC) : normalizarTexto(lic);
-    const licNorm = normalizarTexto(nomLicCatalogo);
-
+    
     // Coordinador(a) según Licenciatura y Turno
     const coordObj = (DB.coordinadores || []).find(c => {
       const cLic = normalizarTexto(c.CVE_LIC);
