@@ -545,7 +545,7 @@
 
           <div class="d-flex flex-wrap gap-2 mt-3">
             <button id="btnVistaPreviaLimpio" class="btn btn-outline-dark fw-semibold">Vista Previa Limpia</button>
-            <button id="btnDescargarDocxLimpio" class="btn btn-primary fw-semibold">Descargar Word (.DOCX) Editable</button>
+            <button id="btnDescargarDocxLimpio" class="btn btn-primary fw-semibold">Descargar Word</button>
           </div>
         </div>
       </div>
@@ -2919,7 +2919,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           target.push(new Paragraph({
             alignment: AlignmentType.CENTER,
             spacing: { before: 60, after: 0 },
-            children: [new ImageRun({ data: footerB64, transformation: { width: 690, height: 38 } })]
+            children: [new ImageRun({ data: footerB64, transformation: { width: 690, height: 68 } })]
           }));
         }
       };
