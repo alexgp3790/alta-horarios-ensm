@@ -2387,32 +2387,32 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
       }
     });
   });
-
   function obtenerDatosPaqueteLimpio() {
     const lic = document.getElementById('filtroEspecialidad').value;
-
-    
     if (!lic) {
       mostrarAlerta('Selecciona una Licenciatura de Adscripción en la parte superior.', 'warning');
-     
-      
-  return null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return null;
     }
 
-    const tipoLimpio = document.getElementById('selTipoLimpio').value; // PAQUETE, SOLO_GRUPAL, SOLO_INDIVIDUAL
-    const turnoTexto = document.getElementById('selTurnoLimpio').value; // MATUTINO o VESPERTINO
-    const paridad = document.getElementById('selParidadLimpio').value;   // NONES o PARES
-    const modoGrupo = document.getElementById('selGrupoLimpio').value;   // UNICO, A, B, AMBOS
+    const tipoLimpio = document.getElementById('selTipoLimpio').value;
+    const turnoTexto = document.getElementById('selTurnoLimpio').value;
+    const paridad = document.getElementById('selParidadLimpio').value;
+    const modoGrupo = document.getElementById('selGrupoLimpio').value;
 
     const semestresLista = paridad === 'NONES' ? [1, 3, 5, 7] : [2, 4, 6, 8];
     const gruposLista = modoGrupo === 'AMBOS' ? ['A', 'B'] : [modoGrupo === 'UNICO' ? 'ÚNICO' : modoGrupo];
 
-    const licObj = DB.licenciaturas.find(l =>
+    const licObj = (DB.licenciaturas || []).find(l =>
       normalizarTexto(l.NOM_LIC) === normalizarTexto(lic) ||
       normalizarTexto(l.CVE_LIC) === normalizarTexto(lic)
     );
-    
-    // Coordinador(a) según Licenciatura y Turno
+    const licEnEnsenanza = licObj && licObj.EN_ENSEÑANZA ? String(licObj.EN_ENSEÑANZA).toUpperCase() : lic.toUpperCase();
+    const nomLicCatalogo = licObj ? String(licObj.NOM_LIC).trim() : lic;
+    const claveLicNorm = licObj ? normalizarTexto(licObj.CVE_LIC) : normalizarTexto(lic);
+    const idLicNorm = licObj ? normalizarTexto(licObj.ID_LIC) : '';
+    const licNorm = normalizarTexto(nomLicCatalogo);
+
     const coordObj = (DB.coordinadores || []).find(c => {
       const cLic = normalizarTexto(c.CVE_LIC);
       const cClave = normalizarTexto(c.CLAVE);
@@ -2420,19 +2420,13 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
       const matchLic = (cLic === licNorm || cClave === licNorm || cLic === claveLicNorm || cClave === claveLicNorm);
       const matchTurno = (cTurno === turnoTexto || (turnoTexto === 'MATUTINO' && cTurno === 'M') || (turnoTexto === 'VESPERTINO' && cTurno === 'V'));
       return matchLic && matchTurno;
-    });    
-    const licEnEnsenanza = licObj && licObj.EN_ENSEÑANZA ? String(licObj.EN_ENSEÑANZA).toUpperCase() : lic.toUpperCase();
-    const nomLicCatalogo = licObj ? String(licObj.NOM_LIC).trim() : lic;
-    const claveLicNorm = licObj ? normalizarTexto(licObj.CVE_LIC) : normalizarTexto(lic);
-    const idLicNorm = licObj ? normalizarTexto(licObj.ID_LIC) : '';
-    const licNorm = normalizarTexto(nomLicCatalogo);
+    });
 
-    
     const puestoCoord = coordObj ? String(coordObj.PUESTO_OFICIAL).toUpperCase() : `COORDINACIÓN DE ${nomLicCatalogo.toUpperCase()}`;
     const inicialesCoord = coordObj ? String(coordObj.INICIALES || '').trim() : '';
     let nombreCoord = '';
     if (coordObj && coordObj.CVE_DOC) {
-      const docC = DB.docentes.find(d => String(d.CVE_DOC).trim() === String(coordObj.CVE_DOC).trim());
+      const docC = (DB.docentes || []).find(d => String(d.CVE_DOC).trim() === String(coordObj.CVE_DOC).trim());
       if (docC) nombreCoord = `${docC.NOM_DOC || ''} ${docC.AP_PATD || ''} ${docC.AP_MATD || ''}`.trim().toUpperCase();
     }
 
@@ -2456,25 +2450,21 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
 
     if (tipoLimpio === 'PAQUETE' || tipoLimpio === 'SOLO_GRUPAL') {
       semestresLista.forEach(semNum => {
+        const matsSem = (DB.materias || []).filter(m => {
+          const cve = String(m.CVE_MAT || '').trim().toUpperCase();
+          const mLic = normalizarTexto(m.CVE_LIC);
 
-              const matsSem = (DB.materias || []).filter(m => {
-        const cve = String(m.CVE_MAT || '').trim().toUpperCase();
-        const mLic = normalizarTexto(m.CVE_LIC);
+          if (idLicNorm && cve.startsWith(`${idLicNorm}${semNum}`)) {
+            return true;
+          }
 
-        // 1. Coincidencia exacta por prefijo ID_LIC + semestre (ej. QM + 1 -> QM1...)
-        if (idLicNorm && cve.startsWith(`${idLicNorm}${semNum}`)) {
-          return true;
-        }
+          const coincideLic = (mLic === licNorm || mLic === claveLicNorm || (idLicNorm && mLic === idLicNorm));
+          if (!coincideLic) return false;
 
-        // 2. Respaldo por columna CVE_LIC / NOM_LIC + primer dígito de CVE_MAT
-        const coincideLic = (mLic === licNorm || mLic === claveLicNorm || (idLicNorm && mLic === idLicNorm));
-        if (!coincideLic) return false;
-
-        const matchDigito = cve.match(/(\d)/);
-        const semCve = matchDigito ? Number(matchDigito[1]) : Number(m.SEMESTRE);
-        return semCve === semNum;
-      }).map(m => ({
-
+          const matchDigito = cve.match(/(\d)/);
+          const semCve = matchDigito ? Number(matchDigito[1]) : Number(m.SEMESTRE);
+          return semCve === semNum;
+        }).map(m => ({
           cveMat: String(m.CVE_MAT || '').trim().toUpperCase(),
           nomMat: String(m.NOM_MAT || '').trim().toUpperCase(),
           horas: Number(m.HRS_SEMA) || '',
@@ -2485,7 +2475,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         const curriculares = matsSem.filter(x => !x.esFort);
         const fortalecimiento = matsSem.filter(x => x.esFort);
 
-        let ascii = 65; // 'A'
+        let ascii = 65;
         [...curriculares, ...fortalecimiento].forEach(item => {
           item.letra = String.fromCharCode(ascii++);
         });
@@ -2536,6 +2526,8 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
     return { lic: nomLicCatalogo, tipoLimpio, paridad, turnoTexto, hojas };
   }
 
+
+            
   function construirHtmlIndividualLimpio(h) {
     const esVesp = (h.turnoTexto === 'VESPERTINO');
     const baseHr = esVesp ? 13 : 7;
