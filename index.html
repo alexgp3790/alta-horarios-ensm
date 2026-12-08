@@ -2410,11 +2410,6 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
       normalizarTexto(l.NOM_LIC) === normalizarTexto(lic) ||
       normalizarTexto(l.CVE_LIC) === normalizarTexto(lic)
     );
-    const licEnEnsenanza = licObj && licObj.EN_ENSEÑANZA ? String(licObj.EN_ENSEÑANZA).toUpperCase() : lic.toUpperCase();
-    const claveLicNorm = licObj ? normalizarTexto(licObj.CVE_LIC) : normalizarTexto(lic);
-    const idLicNorm = licObj ? normalizarTexto(licObj.ID_LIC) : '';
-    const licNorm = normalizarTexto(nomLicCatalogo);
-
     
     // Coordinador(a) según Licenciatura y Turno
     const coordObj = (DB.coordinadores || []).find(c => {
@@ -2425,7 +2420,13 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
       const matchTurno = (cTurno === turnoTexto || (turnoTexto === 'MATUTINO' && cTurno === 'M') || (turnoTexto === 'VESPERTINO' && cTurno === 'V'));
       return matchLic && matchTurno;
     });
+    const licEnEnsenanza = licObj && licObj.EN_ENSEÑANZA ? String(licObj.EN_ENSEÑANZA).toUpperCase() : lic.toUpperCase();
+    const nomLicCatalogo = licObj ? String(licObj.NOM_LIC).trim() : lic;
+    const claveLicNorm = licObj ? normalizarTexto(licObj.CVE_LIC) : normalizarTexto(lic);
+    const idLicNorm = licObj ? normalizarTexto(licObj.ID_LIC) : '';
+    const licNorm = normalizarTexto(nomLicCatalogo);
 
+    
     const puestoCoord = coordObj ? String(coordObj.PUESTO_OFICIAL).toUpperCase() : `COORDINACIÓN DE ${nomLicCatalogo.toUpperCase()}`;
     const inicialesCoord = coordObj ? String(coordObj.INICIALES || '').trim() : '';
     let nombreCoord = '';
