@@ -2883,11 +2883,10 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
         right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
       };
-
       const agregarBloqueFirmasDocx = (target, h) => {
         target.push(new Paragraph({
           alignment: AlignmentType.RIGHT,
-          spacing: { before: 60, after: 40 },
+          spacing: { before: 140, after: 30 },
           children: [
             new TextRun({ text: `ARCS/DIGL/RHSF/${h.inicialesCoord}`, size: 11, font: 'Noto Sans' }),
             new TextRun({ text: 'E-DL', size: 11, font: 'Noto Sans', break: 1 })
@@ -2900,9 +2899,9 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           rows: [
             new TableRow({
               children: [
-                celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 20, bottom: 480, left: 60, right: 60 } }),
-                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 34, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 20, bottom: 480, left: 60, right: 60 } }),
-                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 20, bottom: 480, left: 60, right: 60 } })
+                celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 20, bottom: 380, left: 60, right: 60 } }),
+                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 34, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 20, bottom: 380, left: 60, right: 60 } }),
+                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 20, bottom: 380, left: 60, right: 60 } })
               ]
             }),
             new TableRow({
@@ -2918,11 +2917,12 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         if (footerB64) {
           target.push(new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { before: 40, after: 0 },
-            children: [new ImageRun({ data: footerB64, transformation: { width: 690, height: 68 } })]
+            spacing: { before: 80, after: 0 },
+            children: [new ImageRun({ data: footerB64, transformation: { width: 700, height: 100 } })]
           }));
         }
       };
+
 
       const childrenDoc = [];
 
