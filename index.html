@@ -2884,64 +2884,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
       };
 
-   const agregarBloqueFirmasDocx = (target, h) => {
-        let espacioEmpuje = 160;
-
-        if (h.tipoHoja === 'INDIVIDUAL') {
-          // Baja las firmas de la hoja individual limpia hasta ~1 cm arriba del pie
-          espacioEmpuje = 2830;
-        } else {
-          const nCur = (h.curriculares || []).length;
-          const nFort = (h.fortalecimiento || []).length;
-          // Con letra 8pt, nombres > 46 caracteres hacen salto a 2 renglones
-          const renglonesExtraTexto = [...(h.curriculares || []), ...(h.fortalecimiento || [])]
-            .filter(m => String(m.nomMat || '').length > 46).length;
-
-          const alturaTablaFort = nFort > 0 ? (380 + nFort * 290) : 0;
-          const alturaTablaCur = 380 + (nCur * 290) + (renglonesExtraTexto * 180);
-          const alturaUsada = alturaTablaCur + alturaTablaFort;
-
-          // Techo calibrado para que las firmas aterricen a ~1 cm del pie sin saltar de hoja
-          espacioEmpuje = Math.max(150, 4870 - alturaUsada);
-        }
-
-        target.push(new Paragraph({
-          alignment: AlignmentType.RIGHT,
-          spacing: { before: espacioEmpuje, after: 25 },
-          children: [
-            new TextRun({ text: `ARCS/DIGL/RHSF/${h.inicialesCoord}`, size: 11, font: 'Noto Sans' }),
-            new TextRun({ text: 'E-DL', size: 11, font: 'Noto Sans', break: 1 })
-          ]
-        }));
-
-                target.push(new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          layout: TableLayoutType.FIXED,
-          rows: [
-            new TableRow({
-              cantSplit: true,
-              children: [
-                celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 35, noBorder: true, vAlign: VerticalAlign.TOP, margins: { top: 15, bottom: 380, left: 30, right: 30 } }),
-                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
-                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 35, noBorder: true, vAlign: VerticalAlign.TOP, margins: { top: 15, bottom: 380, left: 30, right: 30 } }),
-                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
-                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 35, noBorder: true, vAlign: VerticalAlign.TOP, margins: { top: 15, bottom: 380, left: 30, right: 30 } })
-              ]
-            }),
-            new TableRow({
-              cantSplit: true,
-              children: [
-                celda(h.nombreCoord, { bold: true, align: AlignmentType.CENTER, width: 31, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 40, right: 40 } }),
-                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
-                celda('DIANA ISELA GUZMÁN LÓPEZ', { bold: true, align: AlignmentType.CENTER, width: 31, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 40, right: 40 } }),
-                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
-                celda('AIDÉ RAQUEL CUELLAR SALAZAR', { bold: true, align: AlignmentType.CENTER, width: 31, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 40, right: 40 } })
-              ]
-            })
-          ]
-        }));
-
-      };   
+   
       const childrenDoc = [];
 
       data.hojas.forEach((h, idxHoja) => {
@@ -3213,35 +3156,82 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         agregarBloqueFirmasDocx(childrenDoc, h);
       });
 
-      const footerImagenNativo = footerB64
-        ? new Footer({
+            // Datos del coordinador de la licenciatura y turno seleccionados para el pie dinámico
+      const infoFirma = data.hojas[0] || {
+        puestoCoord: '',
+        nombreCoord: '',
+        inicialesCoord: ''
+      };
+
+      const childrenFooter = [
+        new Paragraph({
+          alignment: AlignmentType.RIGHT,
+          spacing: { before: 0, after: 25 },
+          children: [
+            new TextRun({ text: `ARCS/DIGL/RHSF/${infoFirma.inicialesCoord}`, size: 11, font: 'Noto Sans' }),
+            new TextRun({ text: 'E-DL', size: 11, font: 'Noto Sans', break: 1 })
+          ]
+        }),
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          layout: TableLayoutType.FIXED,
+          rows: [
+            new TableRow({
+              cantSplit: true,
+              children: [
+                celda(infoFirma.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 31, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 10, bottom: 380, left: 30, right: 30 } }),
+                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
+                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 31, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 10, bottom: 380, left: 30, right: 30 } }),
+                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
+                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 31, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 10, bottom: 380, left: 30, right: 30 } })
+              ]
+            }),
+            new TableRow({
+              cantSplit: true,
+              children: [
+                celda(infoFirma.nombreCoord, { bold: true, align: AlignmentType.CENTER, width: 31, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 40, right: 40 } }),
+                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
+                celda('DIANA ISELA GUZMÁN LÓPEZ', { bold: true, align: AlignmentType.CENTER, width: 31, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 40, right: 40 } }),
+                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
+                celda('AIDÉ RAQUEL CUELLAR SALAZAR', { bold: true, align: AlignmentType.CENTER, width: 31, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 40, right: 40 } })
+              ]
+            })
+          ]
+        })
+      ];
+
+      if (footerB64) {
+        childrenFooter.push(
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 40, after: 0 },
             children: [
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                spacing: { before: 0, after: 0 },
-                children: [
-                  new ImageRun({
-                    data: footerB64,
-                    transformation: { width: 705, height: 82 }
-                  })
-                ]
+              new ImageRun({
+                data: footerB64,
+                transformation: { width: 705, height: 82 }
               })
             ]
           })
-        : undefined;
+        );
+      }
+
+      const footerCompletoNativo = new Footer({
+        children: childrenFooter
+      });
 
       const doc = new Document({
         sections: [{
           properties: {
             page: {
-              size: { width: 12240, height: 15840 },
-              margin: { top: 360, bottom: 960, left: 500, right: 500, footer: 220 }
+              size: { width: 12240, height: 15840 }, // Carta (8.5 x 11 in)
+              margin: { top: 360, bottom: 2350, left: 500, right: 500, footer: 220 }
             }
           },
-          footers: footerImagenNativo ? { default: footerImagenNativo } : undefined,
+          footers: { default: footerCompletoNativo },
           children: childrenDoc
         }]
       });
+
 
       const blob = await Packer.toBlob(doc);
       const url = URL.createObjectURL(blob);
