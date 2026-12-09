@@ -457,10 +457,10 @@
         <div class="card-body">
           <div class="row g-3 align-items-end">
             <div class="col-md-4">
-              <label class="form-label fw-semibold small mb-1">Tipo de Plantilla Limpia</label>
+              <label class="form-label fw-semibold small mb-1">Tipo de Plantilla </label>
               <select id="selTipoLimpio" class="form-select">
-                <option value="PAQUETE">Horarios Grupales y Prpuesta Individual Limpio)</option>
-                <option value="SOLO_GRUPAL">Horarios Grupales Limpios</option>
+                <option value="PAQUETE">Horarios Grupales y Prpuesta de Horario Individual</option>
+                <option value="SOLO_GRUPAL">Horarios Grupales</option>
                 <option value="SOLO_INDIVIDUAL">Propuesta de Horario Individual</option>
               </select>
             </div>
@@ -2914,28 +2914,33 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           ]
         }));
 
-        target.push(new Table({
+                target.push(new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
           layout: TableLayoutType.FIXED,
           rows: [
             new TableRow({
               cantSplit: true,
               children: [
-                celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 50, right: 50 } }),
-                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 34, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 50, right: 50 } }),
-                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 50, right: 50 } })
+                celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 31, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 30, right: 30 } }),
+                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
+                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 31, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 30, right: 30 } }),
+                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
+                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 31, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 30, right: 30 } })
               ]
             }),
             new TableRow({
               cantSplit: true,
               children: [
-                celda(h.nombreCoord, { bold: true, align: AlignmentType.CENTER, width: 33, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 70, right: 70 } }),
-                celda('DIANA ISELA GUZMÁN LÓPEZ', { bold: true, align: AlignmentType.CENTER, width: 34, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 70, right: 70 } }),
-                celda('AIDÉ RAQUEL CUELLAR SALAZAR', { bold: true, align: AlignmentType.CENTER, width: 33, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 70, right: 70 } })
+                celda(h.nombreCoord, { bold: true, align: AlignmentType.CENTER, width: 31, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 40, right: 40 } }),
+                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
+                celda('DIANA ISELA GUZMÁN LÓPEZ', { bold: true, align: AlignmentType.CENTER, width: 31, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 40, right: 40 } }),
+                celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
+                celda('AIDÉ RAQUEL CUELLAR SALAZAR', { bold: true, align: AlignmentType.CENTER, width: 31, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 40, right: 40 } })
               ]
             })
           ]
         }));
+
       };   
       const childrenDoc = [];
 
