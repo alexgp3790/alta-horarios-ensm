@@ -2885,21 +2885,26 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
       };
 
     const agregarBloqueFirmasDocx = (target, h) => {
-        // Calcular cuántas filas extra de materias lleva esta hoja para empujar las firmas justo arriba del pie
-        let totalFilasMat = 0;
+        let espacioEmpuje = 180;
+
         if (h.tipoHoja === 'INDIVIDUAL') {
-          totalFilasMat = 9; // Equivalente fijo de la tabla de carga individual
+          // En la hoja individual limpia sobran aprox. 1,650 twips antes del pie
+          espacioEmpuje = 1650;
         } else {
           const nCur = (h.curriculares || []).length;
           const nFort = (h.fortalecimiento || []).length;
-          totalFilasMat = nCur + nFort + (nFort > 0 ? 1 : 0);
-        }
+          // Detectar materias con nombre largo (>52 caracteres) que ocupan 2 renglones
+          const renglonesExtraTexto = [...(h.curriculares || []), ...(h.fortalecimiento || [])]
+            .filter(m => String(m.nomMat || '').length > 52).length;
 
-        // Espacio vertical disponible antes del pie (en twips: 20 twips = 1 pt)
-        // Cada fila de materia ocupa aprox. 245 twips; dejamos mínimo 180 twips de respiro
-        const twipsPorFila = 270;
-        const capacidadBaseTwips = 2600;
-        const espacioEmpuje = Math.max(180, capacidadBaseTwips - (totalFilasMat * twipsPorFila));
+          // Si no hay actividades de fortalecimiento, falta toda esa tabla (aprox. 680 twips)
+          const alturaTablaFort = nFort > 0 ? (340 + nFort * 260) : 0;
+          const alturaTablaCur = 340 + (nCur * 260) + (renglonesExtraTexto * 150);
+          const alturaUsada = alturaTablaCur + alturaTablaFort;
+
+          // Espacio total disponible para materias + empuje antes del pie = 4,550 twips
+          espacioEmpuje = Math.max(160, 4550 - alturaUsada);
+        }
 
         target.push(new Paragraph({
           alignment: AlignmentType.RIGHT,
@@ -2915,6 +2920,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           layout: TableLayoutType.FIXED,
           rows: [
             new TableRow({
+              cantSplit: true,
               children: [
                 celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 50, right: 50 } }),
                 celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 34, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 50, right: 50 } }),
@@ -2922,6 +2928,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
               ]
             }),
             new TableRow({
+              cantSplit: true,
               children: [
                 celda(h.nombreCoord, { bold: true, align: AlignmentType.CENTER, width: 33, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 70, right: 70 } }),
                 celda('DIANA ISELA GUZMÁN LÓPEZ', { bold: true, align: AlignmentType.CENTER, width: 34, customBorders: lineaFirmaTop, vAlign: VerticalAlign.TOP, margins: { top: 30, bottom: 15, left: 70, right: 70 } }),
@@ -2931,6 +2938,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           ]
         }));
       };
+      
       const childrenDoc = [];
 
       data.hojas.forEach((h, idxHoja) => {
