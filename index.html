@@ -2884,10 +2884,26 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
       };
 
-      const agregarBloqueFirmasDocx = (target, h) => {
+    const agregarBloqueFirmasDocx = (target, h) => {
+        // Calcular cuántas filas extra de materias lleva esta hoja para empujar las firmas justo arriba del pie
+        let totalFilasMat = 0;
+        if (h.tipoHoja === 'INDIVIDUAL') {
+          totalFilasMat = 9; // Equivalente fijo de la tabla de carga individual
+        } else {
+          const nCur = (h.curriculares || []).length;
+          const nFort = (h.fortalecimiento || []).length;
+          totalFilasMat = nCur + nFort + (nFort > 0 ? 1 : 0);
+        }
+
+        // Espacio vertical disponible antes del pie (en twips: 20 twips = 1 pt)
+        // Cada fila de materia ocupa aprox. 245 twips; dejamos mínimo 180 twips de respiro
+        const twipsPorFila = 270;
+        const capacidadBaseTwips = 2600;
+        const espacioEmpuje = Math.max(180, capacidadBaseTwips - (totalFilasMat * twipsPorFila));
+
         target.push(new Paragraph({
           alignment: AlignmentType.RIGHT,
-          spacing: { before: 45, after: 25 },
+          spacing: { before: espacioEmpuje, after: 25 },
           children: [
             new TextRun({ text: `ARCS/DIGL/RHSF/${h.inicialesCoord}`, size: 10, font: 'Noto Sans' }),
             new TextRun({ text: 'E-DL', size: 10, font: 'Noto Sans', break: 1 })
@@ -2900,9 +2916,9 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           rows: [
             new TableRow({
               children: [
-                celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 360, left: 50, right: 50 } }),
-                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 34, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 360, left: 50, right: 50 } }),
-                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 360, left: 50, right: 50 } })
+                celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 50, right: 50 } }),
+                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 34, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 50, right: 50 } }),
+                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 50, right: 50 } })
               ]
             }),
             new TableRow({
@@ -2915,7 +2931,6 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           ]
         }));
       };
-
       const childrenDoc = [];
 
       data.hojas.forEach((h, idxHoja) => {
