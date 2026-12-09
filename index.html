@@ -2833,13 +2833,15 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
     btn.disabled = true;
     btn.textContent = 'Generando Word (.DOCX)...';
 
-    const {
+    try {
+      const {
         Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
         WidthType, AlignmentType, BorderStyle, VerticalAlign, ShadingType,
         ImageRun, PageBreak, TableLayoutType, Footer
       } = window.docx;
 
       const headerB64 = await cargarImagenBase64('header_ensm.png');
+      const footerB64 = await cargarImagenBase64('footer_ensm.png');
 
       const bordeFino = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
       const bordesCelda = { top: bordeFino, bottom: bordeFino, left: bordeFino, right: bordeFino };
@@ -2849,7 +2851,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
         right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
       };
-  const margenesCelda = { top: 32, bottom: 32, left: 70, right: 70 };
+      const margenesCelda = { top: 32, bottom: 32, left: 70, right: 70 };
 
       const pTxt = (texto, opts = {}) => new Paragraph({
         alignment: opts.align || AlignmentType.LEFT,
@@ -2858,7 +2860,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           new TextRun({
             text: String(texto ?? ''),
             bold: !!opts.bold,
-            size: opts.size || 13, // 13 half-points = 6.5pt
+            size: opts.size || 13,
             font: 'Noto Sans'
           })
         ]
@@ -2881,10 +2883,11 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
         right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
       };
-    const agregarBloqueFirmasDocx = (target, h) => {
+
+      const agregarBloqueFirmasDocx = (target, h) => {
         target.push(new Paragraph({
           alignment: AlignmentType.RIGHT,
-          spacing: { before: 50, after: 30 },
+          spacing: { before: 45, after: 25 },
           children: [
             new TextRun({ text: `ARCS/DIGL/RHSF/${h.inicialesCoord}`, size: 10, font: 'Noto Sans' }),
             new TextRun({ text: 'E-DL', size: 10, font: 'Noto Sans', break: 1 })
@@ -2897,9 +2900,9 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           rows: [
             new TableRow({
               children: [
-                celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 50, right: 50 } }),
-                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 34, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 50, right: 50 } }),
-                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 50, right: 50 } })
+                celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 360, left: 50, right: 50 } }),
+                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 34, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 360, left: 50, right: 50 } }),
+                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 33, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 360, left: 50, right: 50 } })
               ]
             }),
             new TableRow({
@@ -2912,15 +2915,6 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           ]
         }));
       };
-        if (footerB64) {
-          target.push(new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 80, after: 0 },
-            children: [new ImageRun({ data: footerB64, transformation: { width: 700, height: 100 } })]
-          }));
-        }
-      };
-
 
       const childrenDoc = [];
 
@@ -2932,8 +2926,8 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         if (headerB64) {
           childrenDoc.push(new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { before: 0, after: 60 },
-            children: [new ImageRun({ data: headerB64, transformation: { width: 690, height: 68 } })]
+            spacing: { before: 0, after: 45 },
+            children: [new ImageRun({ data: headerB64, transformation: { width: 700, height: 68 } })]
           }));
         }
 
@@ -2981,13 +2975,13 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
 
         if (h.tipoHoja === 'INDIVIDUAL') {
           childrenDoc.push(
-            pTxt('HORARIO INDIVIDUAL DE DOCENCIA EN LA LICENCIATURA Y/O POSGRADO', { bold: true, align: AlignmentType.CENTER, size: 17 }),
-            pTxt(h.subtituloTxt, { bold: true, align: AlignmentType.CENTER, size: 16 }),
-            pTxt(h.semestreHdr, { bold: true, align: AlignmentType.CENTER, size: 16 }),
+            pTxt('HORARIO INDIVIDUAL DE DOCENCIA EN LA LICENCIATURA Y/O POSGRADO', { bold: true, align: AlignmentType.CENTER, size: 15 }),
+            pTxt(h.subtituloTxt, { bold: true, align: AlignmentType.CENTER, size: 14 }),
+            pTxt(h.semestreHdr, { bold: true, align: AlignmentType.CENTER, size: 14 }),
             new Paragraph({
               alignment: AlignmentType.CENTER,
-              spacing: { before: 0, after: 80 },
-              children: [new TextRun({ text: `CICLO ESCOLAR ${h.cicloTxt}`, bold: true, size: 16, font: 'Noto Sans' })]
+              spacing: { before: 0, after: 60 },
+              children: [new TextRun({ text: `CICLO ESCOLAR ${h.cicloTxt}`, bold: true, size: 14, font: 'Noto Sans' })]
             })
           );
 
@@ -3021,7 +3015,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
             ]
           }));
 
-          childrenDoc.push(new Paragraph({ spacing: { before: 80, after: 0 }, children: [] }));
+          childrenDoc.push(new Paragraph({ spacing: { before: 60, after: 0 }, children: [] }));
           const filasCargaDocx = [
             new TableRow({
               tableHeader: true,
@@ -3058,8 +3052,8 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
 
           childrenDoc.push(new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { before: 80, after: 30 },
-            children: [new TextRun({ text: 'DISTRIBUCIÓN HORARIA EN LA ESCUELA NORMAL', bold: true, size: 16, font: 'Noto Sans' })]
+            spacing: { before: 60, after: 25 },
+            children: [new TextRun({ text: 'DISTRIBUCIÓN HORARIA EN LA ESCUELA NORMAL', bold: true, size: 14, font: 'Noto Sans' })]
           }));
 
           childrenDoc.push(construirTablaCuadricula());
@@ -3069,12 +3063,12 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
 
         // HOJA GRUPAL LIMPIA
         childrenDoc.push(
-          pTxt('HORARIO DE GRUPO', { bold: true, align: AlignmentType.CENTER, size: 18 }),
-          pTxt(h.semestreHdr, { bold: true, align: AlignmentType.CENTER, size: 17 }),
+          pTxt('HORARIO DE GRUPO', { bold: true, align: AlignmentType.CENTER, size: 16 }),
+          pTxt(h.semestreHdr, { bold: true, align: AlignmentType.CENTER, size: 15 }),
           new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { before: 0, after: 80 },
-            children: [new TextRun({ text: `CICLO ESCOLAR ${h.cicloTxt}`, bold: true, size: 17, font: 'Noto Sans' })]
+            spacing: { before: 0, after: 60 },
+            children: [new TextRun({ text: `CICLO ESCOLAR ${h.cicloTxt}`, bold: true, size: 15, font: 'Noto Sans' })]
           })
         );
 
@@ -3111,15 +3105,15 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
 
         childrenDoc.push(new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { before: 80, after: 30 },
-          children: [new TextRun({ text: 'ESTANCIA EN LA ESCUELA NORMAL', bold: true, size: 16, font: 'Noto Sans' })]
+          spacing: { before: 60, after: 25 },
+          children: [new TextRun({ text: 'ESTANCIA EN LA ESCUELA NORMAL', bold: true, size: 14, font: 'Noto Sans' })]
         }));
 
         childrenDoc.push(construirTablaCuadricula());
 
         const agregarTablaAsignaturasDocx = (titulo, lista) => {
           if (lista.length === 0) return;
-          childrenDoc.push(new Paragraph({ spacing: { before: 80, after: 0 }, children: [] }));
+          childrenDoc.push(new Paragraph({ spacing: { before: 60, after: 0 }, children: [] }));
           const rows = [
             new TableRow({
               tableHeader: true,
@@ -3149,7 +3143,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         agregarTablaAsignaturasDocx('ASIGNATURAS CURRICULARES', h.curriculares);
         agregarTablaAsignaturasDocx('ACTIVIDADES DE FORTALECIMIENTO', h.fortalecimiento);
 
-        childrenDoc.push(new Paragraph({ spacing: { before: 80, after: 0 }, children: [] }));
+        childrenDoc.push(new Paragraph({ spacing: { before: 60, after: 0 }, children: [] }));
         const rowsPracticas = h.numJornadas === 3
           ? [
               new TableRow({ children: [celda('PERIODOS DE PRÁCTICAS PROFESIONALES', { bold: true, align: AlignmentType.CENTER, colSpan: 3, shading: 'E6E6E6' })] }),
@@ -3193,105 +3187,57 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         agregarBloqueFirmasDocx(childrenDoc, h);
       });
 
-     const footerNativo = new Footer({
-        children: [
-          new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
-            layout: TableLayoutType.FIXED,
-            rows: [
-              new TableRow({
+      const footerImagenNativo = footerB64
+        ? new Footer({
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 0, after: 0 },
                 children: [
-                  new TableCell({
-                    width: { size: 22, type: WidthType.PERCENTAGE },
-                    verticalAlign: VerticalAlign.CENTER,
-                    borders: {
-                      top: { style: BorderStyle.SINGLE, size: 12, color: '691C32' },
-                      bottom: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
-                      left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
-                      right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
-                    },
-                    margins: { top: 50, bottom: 0, left: 0, right: 60 },
-                    children: [
-                      new Paragraph({
-                        alignment: AlignmentType.LEFT,
-                        spacing: { before: 0, after: 0, line: 200 },
-                        children: [
-                          new TextRun({ text: '2026', bold: true, size: 16, color: '9F2241', font: 'Noto Sans' }),
-                          new TextRun({ text: 'Año de Margarita Maza', bold: true, size: 11, color: '691C32', font: 'Noto Sans', break: 1 })
-                        ]
-                      })
-                    ]
-                  }),
-                  new TableCell({
-                    width: { size: 60, type: WidthType.PERCENTAGE },
-                    verticalAlign: VerticalAlign.CENTER,
-                    borders: {
-                      top: { style: BorderStyle.SINGLE, size: 12, color: '691C32' },
-                      bottom: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
-                      left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
-                      right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
-                    },
-                    margins: { top: 50, bottom: 0, left: 40, right: 40 },
-                    children: [
-                      new Paragraph({
-                        alignment: AlignmentType.LEFT,
-                        spacing: { before: 0, after: 0, line: 200 },
-                        children: [
-                          new TextRun({
-                            text: 'Av. Manuel Salazar No. 201, Col. Ex Hacienda El Rosario, C.P. 02430, Alcaldía Azcapotzalco, Ciudad de México.',
-                            size: 11, color: '333333', font: 'Noto Sans'
-                          }),
-                          new TextRun({
-                            text: 'divi.licenciaturas.tm.ensm@aefcm.gob.mx · divi.licenciaturas.tv.ensm@aefcm.gob.mx · www.gob.mx/aefcm',
-                            size: 10, color: '691C32', font: 'Noto Sans', break: 1
-                          })
-                        ]
-                      })
-                    ]
-                  }),
-                  new TableCell({
-                    width: { size: 18, type: WidthType.PERCENTAGE },
-                    verticalAlign: VerticalAlign.CENTER,
-                    borders: {
-                      top: { style: BorderStyle.SINGLE, size: 12, color: '691C32' },
-                      bottom: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
-                      left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
-                      right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
-                    },
-                    margins: { top: 50, bottom: 0, left: 40, right: 0 },
-                    children: [
-                      new Paragraph({
-                        alignment: AlignmentType.RIGHT,
-                        spacing: { before: 0, after: 0, line: 200 },
-                        children: [
-                          new TextRun({ text: '90 ANIVERSARIO', bold: true, size: 12, color: 'BC955C', font: 'Noto Sans' }),
-                          new TextRun({ text: 'ENSM · 1936-2026', bold: true, size: 10, color: '691C32', font: 'Noto Sans', break: 1 })
-                        ]
-                      })
-                    ]
+                  new ImageRun({
+                    data: footerB64,
+                    transformation: { width: 705, height: 82 }
                   })
                 ]
               })
             ]
           })
-        ]
-      });
+        : undefined;
 
       const doc = new Document({
         sections: [{
           properties: {
             page: {
-              size: { width: 12240, height: 15840 }, // Carta (8.5 x 11 in)
-              margin: { top: 360, bottom: 820, left: 500, right: 500, footer: 280 }
+              size: { width: 12240, height: 15840 },
+              margin: { top: 360, bottom: 960, left: 500, right: 500, footer: 220 }
             }
           },
-          footers: {
-            default: footerNativo
-          },
+          footers: footerImagenNativo ? { default: footerImagenNativo } : undefined,
           children: childrenDoc
         }]
       });
 
+      const blob = await Packer.toBlob(doc);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const licArchivo = data.lic.replace(/\s+/g, '_');
+      const sufijo = data.tipoLimpio === 'SOLO_INDIVIDUAL' ? 'Individual_Limpio' : `${data.paridad}_${data.turnoTexto}`;
+      a.href = url;
+      a.download = `Formatos_Limpios_${licArchivo}_${sufijo}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      mostrarAlerta(`Archivo Word descargado con éxito (${data.hojas.length} hoja(s)).`, 'success');
+    } catch (err) {
+      console.error(err);
+      mostrarAlerta('Ocurrió un error al generar el archivo Word (.docx): ' + err.message, 'danger');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = txtOriginal;
+    }
+  });
 </script>
 </body>
 </html>
