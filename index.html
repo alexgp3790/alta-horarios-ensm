@@ -2889,7 +2889,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
 
         if (h.tipoHoja === 'INDIVIDUAL') {
           // Baja las firmas de la hoja individual limpia hasta ~1 cm arriba del pie
-          espacioEmpuje = 2550;
+          espacioEmpuje = 2830;
         } else {
           const nCur = (h.curriculares || []).length;
           const nFort = (h.fortalecimiento || []).length;
@@ -2902,7 +2902,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           const alturaUsada = alturaTablaCur + alturaTablaFort;
 
           // Techo calibrado para que las firmas aterricen a ~1 cm del pie sin saltar de hoja
-          espacioEmpuje = Math.max(150, 5150 - alturaUsada);
+          espacioEmpuje = Math.max(150, 4870 - alturaUsada);
         }
 
         target.push(new Paragraph({
@@ -2921,11 +2921,11 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
             new TableRow({
               cantSplit: true,
               children: [
-                celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 31, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 30, right: 30 } }),
+                celda(h.puestoCoord, { bold: true, align: AlignmentType.CENTER, width: 35, noBorder: true, vAlign: VerticalAlign.TOP, margins: { top: 15, bottom: 380, left: 30, right: 30 } }),
                 celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
-                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 31, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 30, right: 30 } }),
+                celda('DIVISIÓN DE LICENCIATURAS', { bold: true, align: AlignmentType.CENTER, width: 35, noBorder: true, vAlign: VerticalAlign.TOP, margins: { top: 15, bottom: 380, left: 30, right: 30 } }),
                 celda('', { width: 3.5, noBorder: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }),
-                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 31, noBorder: true, vAlign: VerticalAlign.BOTTOM, margins: { top: 15, bottom: 380, left: 30, right: 30 } })
+                celda('SUBDIRECCIÓN ACADÉMICA', { bold: true, align: AlignmentType.CENTER, width: 35, noBorder: true, vAlign: VerticalAlign.TOP, margins: { top: 15, bottom: 380, left: 30, right: 30 } })
               ]
             }),
             new TableRow({
