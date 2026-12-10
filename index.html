@@ -702,7 +702,7 @@
       { id: 'lic_1', nivel: 'LICENCIATURA', nombre: 'Inv. con Rec. Institucional', hasAses: false },
       { id: 'lic_2', nivel: 'LICENCIATURA', nombre: 'Superación Académica', hasAses: false },
       { id: 'lic_3', nivel: 'LICENCIATURA', nombre: 'Asesoría 7° y 8°', hasAses: true },
-      { id: 'lic_3b', nivel: 'LICENCIATURA', nombre: 'Asesor Metodológico', hasAses: false }, // Cambia a true si también lleva # Asesorados
+      { id: 'lic_3b', nivel: 'LICENCIATURA', nombre: 'Asesor Metodológico', hasAses: true },/ Cambia a true si también lleva # Asesorados
       { id: 'lic_4', nivel: 'LICENCIATURA', nombre: 'Vinc. y Rep. Interinstitucional', hasAses: false },
       { id: 'lic_5', nivel: 'LICENCIATURA', nombre: 'Gest. y Rep. Institucional', hasAses: false },
       { id: 'lic_6', nivel: 'LICENCIATURA', nombre: 'Difusión de la cultura', hasAses: false },
@@ -1506,18 +1506,26 @@ function construirHtmlHorarioIndividual(idDoc) {
     const totalLic = filasLic.reduce((s, x) => s + x.hrs, 0);
     const totalPos = filasPos.reduce((s, x) => s + x.hrs, 0);
 
-    let asesLic = 0, licAsesNom = '', asesPos = 0, posAsesNom = '';
+   let asesLic = 0, licAsesNom = '';
+    let asesMet = 0, metAsesNom = '';
+    let asesPos = 0, posAsesNom = '';
+
     actsDoc.forEach(a => {
       const cant = Number(a.ASESORADOS || a.NUM_ASESORADOS) || 0;
+      if (cant <= 0) return;
+
       const niv = normalizarTexto(a.NIVEL);
-      if (cant > 0) {
-        if (niv === 'POSGRADO') {
-          asesPos += cant;
-          if (a.LICENCIATURA) posAsesNom = String(a.LICENCIATURA).toUpperCase();
-        } else {
-          asesLic += cant;
-          if (a.LICENCIATURA) licAsesNom = String(a.LICENCIATURA).toUpperCase();
-        }
+      const esMetodologico = Object.values(a).some(v => normalizarTexto(v) === 'ASESOR METODOLOGICO');
+
+      if (niv === 'POSGRADO') {
+        asesPos += cant;
+        if (a.LICENCIATURA) posAsesNom = String(a.LICENCIATURA).toUpperCase();
+      } else if (esMetodologico) {
+        asesMet += cant;
+        if (a.LICENCIATURA) metAsesNom = String(a.LICENCIATURA).toUpperCase();
+      } else {
+        asesLic += cant;
+        if (a.LICENCIATURA) licAsesNom = String(a.LICENCIATURA).toUpperCase();
       }
     });
 const diasCols = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'];
@@ -1699,30 +1707,37 @@ const diasCols = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'];
             </tbody>
           </table>
          
-          <table class="mt-2" style="font-size:7.3pt;">
+          <table class="mt-2" style="font-size:7.2pt;">
             <tr>
-              <td rowspan="3" class="text-center fw-bold" style="width:13%;">OBSERVACIONES</td>
+              <td rowspan="4" class="text-center fw-bold" style="width:13%;">OBSERVACIONES</td>
               <td class="fw-bold" style="width:22%;">ASESOR DE LICENCIATURA</td>
-              <td class="text-center fw-bold" style="width:6%;">SI (${asesLic > 0 ? 'X' : ' '})</td>
-              <td class="text-center fw-bold" style="width:6%;">NO (${asesLic > 0 ? ' ' : 'X'})</td>
-              <td class="fw-bold" style="width:31%;">LICENCIATURA (S): <span class="fw-normal">${licAsesNom}</span></td>
-              <td class="fw-bold" style="width:22%;">NO. DE ASESORADOS: <span class="fw-normal">${asesLic || ''}</span></td>
+              <td class="text-center fw-bold" style="width:6%;">SI ( )</td>
+              <td class="text-center fw-bold" style="width:6%;">NO ( )</td>
+              <td class="fw-bold" style="width:31%;">LICENCIATURA (S):</td>
+              <td class="fw-bold" style="width:22%;">NO. DE ASESORADOS:</td>
+            </tr>
+            <tr>
+              <td class="fw-bold">ASESOR METODOLÓGICO</td>
+              <td class="text-center fw-bold">SI ( )</td>
+              <td class="text-center fw-bold">NO ( )</td>
+              <td class="fw-bold">LICENCIATURA (S):</td>
+              <td class="fw-bold">NO. DE ASESORADOS:</td>
             </tr>
             <tr>
               <td class="fw-bold">ASESOR DE POSGRADO</td>
-              <td class="text-center fw-bold">SI (${asesPos > 0 ? 'X' : ' '})</td>
-              <td class="text-center fw-bold">NO (${asesPos > 0 ? ' ' : 'X'})</td>
-              <td class="fw-bold">NIVEL: <span class="fw-normal">${posAsesNom}</span></td>
-              <td class="fw-bold">NO. DE ASESORADOS: <span class="fw-normal">${asesPos || ''}</span></td>
+              <td class="text-center fw-bold">SI ( )</td>
+              <td class="text-center fw-bold">NO ( )</td>
+              <td class="fw-bold">NIVEL:</td>
+              <td class="fw-bold">NO. DE ASESORADOS:</td>
             </tr>
             <tr>
-              <td colspan="5" style="font-size:6.7pt;font-weight:bold;">
+              <td colspan="5" style="font-size:6.6pt;font-weight:bold;">
                 * LAS ACTIVIDADES DEBERÁN ESTAR EN CONCORDANCIA CON PLAN E INFORME DE TRABAJO DE ACTIVIDADES<br>
                 * EL ÁREA SOMBREADA REPRESENTA EL HORARIO ACORDE A SUS HORAS DE NOMBRAMIENTO.
               </td>
             </tr>
           </table>
-
+          
           ${renderTablaInferior('ASIGNATURA(S) CURRICULAR(ES)', listaCurriculares)}
           ${renderTablaInferior('ACTIVIDADES DE FORTALECIMIENTO', listaFortalecimiento)}
           ${renderTablaInferior('ASIGNATURA(S) CURRICULAR(ES) DE POSGRADO', listaPosgrado)}
@@ -3252,15 +3267,24 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
             rows: rowsMatriz
           }));
 
-          childrenDoc.push(new Paragraph({ spacing: { before: 35, after: 0 }, children: [] }));
+
           childrenDoc.push(new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
             layout: TableLayoutType.FIXED,
             rows: [
               new TableRow({
                 children: [
-                  cMat('OBSERVACIONES', { bold: true, align: AlignmentType.CENTER, rowSpan: 3, width: 13 }),
+                  cMat('OBSERVACIONES', { bold: true, align: AlignmentType.CENTER, rowSpan: 4, width: 13 }),
                   cMat('ASESOR DE LICENCIATURA', { bold: true, width: 22 }),
+                  cMat('SI (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
+                  cMat('NO (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
+                  cMat('LICENCIATURA (S):', { bold: true, width: 31 }),
+                  cMat('NO. DE ASESORADOS:', { bold: true, width: 22 })
+                ]
+              }),
+              new TableRow({
+                children: [
+                  cMat('ASESOR METODOLÓGICO', { bold: true, width: 22 }),
                   cMat('SI (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
                   cMat('NO (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
                   cMat('LICENCIATURA (S):', { bold: true, width: 31 }),
@@ -3292,7 +3316,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
               })
             ]
           }));
-
+          
           ['ASIGNATURA(S) CURRICULAR(ES)', 'ACTIVIDADES DE FORTALECIMIENTO', 'ASIGNATURA(S) CURRICULAR(ES) DE POSGRADO'].forEach(tit => {
             childrenDoc.push(new Paragraph({ spacing: { before: 35, after: 0 }, children: [] }));
             childrenDoc.push(new Table({
