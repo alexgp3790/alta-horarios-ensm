@@ -482,11 +482,14 @@
               <div class="row g-3 align-items-end">
                 <div class="col-md-4">
                   <label class="form-label fw-semibold small mb-1">Tipo de Plantilla</label>
-                  <select id="selTipoLimpio" class="form-select">
-                    <option value="PAQUETE">Horarios Grupales y Propuesta de Horario Individual</option>
+
+                   <select id="selTipoLimpio" class="form-select">
+                    <option value="PAQUETE">Paquete Completo (Grupales + Propuesta + Oficial Individual)</option>
                     <option value="SOLO_GRUPAL">Horarios Grupales</option>
                     <option value="SOLO_INDIVIDUAL">Propuesta de Horario Individual</option>
+                    <option value="SOLO_INDIVIDUAL_OFICIAL">Horario Individual Oficial (Limpio)</option>
                   </select>
+
                 </div>
                 <div class="col-md-2">
                   <label class="form-label fw-semibold small mb-1">Turno</label>
@@ -2386,9 +2389,10 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
   // =========================================================================
   // BLOQUE 3: PLANTILLAS LIMPIAS EDITABLES (GRUPALES + INDIVIDUAL EN .DOCX)
   // =========================================================================
-  document.getElementById('selTipoLimpio').addEventListener('change', e => {
+
+    document.getElementById('selTipoLimpio').addEventListener('change', e => {
     const tipo = e.target.value;
-    const soloInd = (tipo === 'SOLO_INDIVIDUAL');
+    const soloInd = (tipo === 'SOLO_INDIVIDUAL' || tipo === 'SOLO_INDIVIDUAL_OFICIAL');
     const soloGpal = (tipo === 'SOLO_GRUPAL');
 
     document.getElementById('wrapParidadLimpio').classList.toggle('d-none', soloInd);
@@ -2537,7 +2541,7 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
       });
     }
 
-    if (tipoLimpio === 'PAQUETE' || tipoLimpio === 'SOLO_INDIVIDUAL') {
+        if (tipoLimpio === 'PAQUETE' || tipoLimpio === 'SOLO_INDIVIDUAL') {
       hojas.push({
         tipoHoja: 'INDIVIDUAL',
         licEnEnsenanza,
@@ -2552,6 +2556,23 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
         inicialesCoord
       });
     }
+
+    if (tipoLimpio === 'PAQUETE' || tipoLimpio === 'SOLO_INDIVIDUAL_OFICIAL') {
+      hojas.push({
+        tipoHoja: 'INDIVIDUAL_OFICIAL',
+        licEnEnsenanza,
+        nomLicCatalogo,
+        turnoTexto,
+        subtituloTxt,
+        semestreHdr,
+        cicloTxt,
+        fechaTxt,
+        puestoCoord,
+        nombreCoord,
+        inicialesCoord
+      });
+    }
+
 
     return { lic: nomLicCatalogo, tipoLimpio, paridad, turnoTexto, hojas };
   }
@@ -2829,9 +2850,13 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
     const data = obtenerDatosPaqueteLimpio();
     if (!data) return;
     const zona = document.getElementById('zonaImpresionFormatos');
-    zona.innerHTML = data.hojas.map(h =>
-      h.tipoHoja === 'INDIVIDUAL' ? construirHtmlIndividualLimpio(h) : construirHtmlHorarioGrupalLimpio(h)
-    ).join('');
+    zona.innerHTML = data.hojas.map(h => {
+      if (h.tipoHoja === 'INDIVIDUAL') return construirHtmlIndividualLimpio(h);
+      if (h.tipoHoja === 'INDIVIDUAL_OFICIAL') return construirHtmlIndividualOficialLimpio(h);
+      return construirHtmlHorarioGrupalLimpio(h);
+    }).join('');
+
+  
     mostrarAlerta(`Vista previa limpia generada: ${data.hojas.length} hoja(s) de ${data.lic}.`, 'success');
   });
 
@@ -3060,6 +3085,244 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           return;
         }
 
+        if (h.tipoHoja === 'INDIVIDUAL_OFICIAL') {
+          const pMat = (txt, opts = {}) => new Paragraph({
+            alignment: opts.align || AlignmentType.LEFT,
+            spacing: { before: 0, after: 0, line: 195 },
+            children: [
+              new TextRun({
+                text: String(txt ?? ''),
+                bold: !!opts.bold,
+                size: opts.size || 12, // 6 pt para que la matriz de 18 filas quepa holgada en 1 página
+                font: 'Noto Sans'
+              })
+            ]
+          });
+          const mMat = { top: 16, bottom: 16, left: 45, right: 45 };
+          const cMat = (txt, opts = {}) => new TableCell({
+            width: opts.width ? { size: opts.width, type: WidthType.PERCENTAGE } : undefined,
+            columnSpan: opts.colSpan || 1,
+            rowSpan: opts.rowSpan || 1,
+            verticalAlign: VerticalAlign.CENTER,
+            borders: opts.noBorder ? sinBordes : bordesCelda,
+            margins: mMat,
+            shading: opts.shading ? { type: ShadingType.CLEAR, fill: opts.shading } : undefined,
+            children: [pMat(txt, { bold: opts.bold, align: opts.align, size: opts.size })]
+          });
+
+          childrenDoc.push(
+            pTxt('HORARIO INDIVIDUAL DE DOCENCIA EN LA LICENCIATURA Y/O POSGRADO', { bold: true, align: AlignmentType.CENTER, size: 17 }),
+            pTxt(h.subtituloTxt, { bold: true, align: AlignmentType.CENTER, size: 15 }),
+            pTxt(h.semestreHdr, { bold: true, align: AlignmentType.CENTER, size: 15 }),
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              spacing: { before: 0, after: 40 },
+              children: [new TextRun({ text: `CICLO ESCOLAR ${h.cicloTxt}`, bold: true, size: 15, font: 'Noto Sans' })]
+            })
+          );
+
+          childrenDoc.push(new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            layout: TableLayoutType.FIXED,
+            rows: [
+              new TableRow({
+                children: [
+                  cMat(h.licEnEnsenanza, { bold: true, width: 68, noBorder: true, size: 14 }),
+                  cMat('FECHA:', { bold: true, align: AlignmentType.RIGHT, width: 14, noBorder: true, size: 14 }),
+                  cMat(h.fechaTxt, { bold: true, align: AlignmentType.CENTER, width: 18, noBorder: true, size: 14 })
+                ]
+              }),
+              new TableRow({
+                children: [
+                  cMat('', { width: 68, noBorder: true }),
+                  cMat('TURNO:', { bold: true, align: AlignmentType.RIGHT, width: 14, noBorder: true, size: 14 }),
+                  cMat(h.turnoTexto, { bold: true, align: AlignmentType.CENTER, width: 18, noBorder: true, size: 14 })
+                ]
+              })
+            ]
+          }));
+
+          childrenDoc.push(new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            layout: TableLayoutType.FIXED,
+            rows: [
+              new TableRow({
+                children: [
+                  cMat('DOCENTE', { bold: true, align: AlignmentType.CENTER, width: 13, size: 14 }),
+                  cMat('', { width: 52, size: 14 }),
+                  cMat('HORAS DE NOMBRAMIENTO', { bold: true, align: AlignmentType.CENTER, width: 27, size: 14 }),
+                  cMat('', { width: 8, size: 14 })
+                ]
+              })
+            ]
+          }));
+
+          childrenDoc.push(new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 35, after: 15 },
+            children: [new TextRun({ text: 'ESTANCIA EN LA ESCUELA NORMAL', bold: true, size: 14, font: 'Noto Sans' })]
+          }));
+
+          const filasLicDocx = [
+            'ATENCIÓN A GRUPO DE 1° A 6°',
+            'FUNCIONES ACADÉMICAS ESPECÍFICAS',
+            'INV. CON RECONOCIMIENTO INSTITUCIONAL',
+            'SUPERACIÓN ACADÉMICA',
+            'ASESORÍA 7° Y 8°',
+            'ASESOR METODOLÓGICO',
+            'GESTIÓN Y REPRESENTACIÓN INSTITUCIONAL',
+            'VINCULACIÓN Y REPRESENTACIÓN INTERINSTITUCIONAL',
+            'DIFUSIÓN DE LA CULTURA',
+            'TUTORÍAS',
+            'COORDINACIÓN, JEFATURA, ACT. DIRECTIVAS'
+          ];
+          const filasPosDocx = [
+            'DOCENCIA EN POSGRADO',
+            'TUTORÍA Y DIRECCIÓN DE TESIS',
+            'ACTIVIDADES DE POSGRADO',
+            'COORDINACIÓN O JEFATURA DE POSGRADO'
+          ];
+
+          const rowsMatriz = [
+            new TableRow({
+              tableHeader: true,
+              children: [
+                cMat('HORARIO', { bold: true, align: AlignmentType.CENTER, rowSpan: 2, width: 10.5 }),
+                cMat('DÍAS', { bold: true, align: AlignmentType.CENTER, colSpan: 5, width: 47.5 }),
+                cMat('DISTRIBUCIÓN DE ACTIVIDADES*', { bold: true, align: AlignmentType.CENTER, colSpan: 3, width: 36 }),
+                cMat('HRS.', { bold: true, align: AlignmentType.CENTER, width: 6 })
+              ]
+            }),
+            new TableRow({
+              tableHeader: true,
+              children: [
+                ...['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'].map(d =>
+                  cMat(d, { bold: true, align: AlignmentType.CENTER, width: 9.5 })
+                ),
+                cMat('DIVISIÓN LICENCIATURA', { bold: true, align: AlignmentType.CENTER, colSpan: 3, width: 36, shading: 'D9D9D9' }),
+                cMat('0', { bold: true, align: AlignmentType.CENTER, width: 6, shading: 'D9D9D9' })
+              ]
+            })
+          ];
+
+          for (let hr = 7; hr <= 20; hr++) {
+            const idx = hr - 7;
+            let celdasDer = [];
+            if (idx <= 10) {
+              celdasDer = [
+                cMat(filasLicDocx[idx], { colSpan: 3, width: 36, size: 11 }),
+                cMat('', { align: AlignmentType.CENTER, width: 6 })
+              ];
+            } else if (idx === 11) {
+              celdasDer = [
+                cMat('DIVISIÓN DE POSGRADO', { bold: true, align: AlignmentType.CENTER, colSpan: 3, width: 36, shading: 'D9D9D9' }),
+                cMat('0', { bold: true, align: AlignmentType.CENTER, width: 6, shading: 'D9D9D9' })
+              ];
+            } else {
+              celdasDer = [
+                cMat(filasPosDocx[idx - 12], { colSpan: 3, width: 36, size: 11 }),
+                cMat('', { align: AlignmentType.CENTER, width: 6 })
+              ];
+            }
+
+            rowsMatriz.push(new TableRow({
+              children: [
+                cMat(`${hr}:00-${hr + 1}:00`, { align: AlignmentType.CENTER, width: 10.5 }),
+                cMat('', { width: 9.5 }), cMat('', { width: 9.5 }), cMat('', { width: 9.5 }), cMat('', { width: 9.5 }), cMat('', { width: 9.5 }),
+                ...celdasDer
+              ]
+            }));
+          }
+
+          [2, 3].forEach(posIdx => {
+            rowsMatriz.push(new TableRow({
+              children: [
+                cMat('', { colSpan: 6, width: 58, noBorder: true }),
+                cMat(filasPosDocx[posIdx], { colSpan: 3, width: 36, size: 11 }),
+                cMat('', { align: AlignmentType.CENTER, width: 6 })
+              ]
+            }));
+          });
+
+          childrenDoc.push(new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            layout: TableLayoutType.FIXED,
+            rows: rowsMatriz
+          }));
+
+          childrenDoc.push(new Paragraph({ spacing: { before: 35, after: 0 }, children: [] }));
+          childrenDoc.push(new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            layout: TableLayoutType.FIXED,
+            rows: [
+              new TableRow({
+                children: [
+                  cMat('OBSERVACIONES', { bold: true, align: AlignmentType.CENTER, rowSpan: 3, width: 13 }),
+                  cMat('ASESOR DE LICENCIATURA', { bold: true, width: 22 }),
+                  cMat('SI (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
+                  cMat('NO (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
+                  cMat('LICENCIATURA (S):', { bold: true, width: 31 }),
+                  cMat('NO. DE ASESORADOS:', { bold: true, width: 22 })
+                ]
+              }),
+              new TableRow({
+                children: [
+                  cMat('ASESOR DE POSGRADO', { bold: true, width: 22 }),
+                  cMat('SI (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
+                  cMat('NO (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
+                  cMat('NIVEL:', { bold: true, width: 31 }),
+                  cMat('NO. DE ASESORADOS:', { bold: true, width: 22 })
+                ]
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    columnSpan: 5,
+                    width: { size: 87, type: WidthType.PERCENTAGE },
+                    borders: bordesCelda,
+                    margins: mMat,
+                    children: [
+                      pMat('* LAS ACTIVIDADES DEBERÁN ESTAR EN CONCORDANCIA CON PLAN E INFORME DE TRABAJO DE ACTIVIDADES', { bold: true, size: 10.5 }),
+                      pMat('* EL ÁREA SOMBREADA REPRESENTA EL HORARIO ACORDE A SUS HORAS DE NOMBRAMIENTO.', { bold: true, size: 10.5 })
+                    ]
+                  })
+                ]
+              })
+            ]
+          }));
+
+          ['ASIGNATURA(S) CURRICULAR(ES)', 'ACTIVIDADES DE FORTALECIMIENTO', 'ASIGNATURA(S) CURRICULAR(ES) DE POSGRADO'].forEach(tit => {
+            childrenDoc.push(new Paragraph({ spacing: { before: 35, after: 0 }, children: [] }));
+            childrenDoc.push(new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              layout: TableLayoutType.FIXED,
+              rows: [
+                new TableRow({
+                  children: [
+                    cMat('', { width: 4, shading: 'D9D9D9' }),
+                    cMat(tit, { bold: true, width: 60, shading: 'D9D9D9' }),
+                    cMat('SEMESTRE', { bold: true, align: AlignmentType.CENTER, width: 12, shading: 'D9D9D9' }),
+                    cMat('GRUPO', { bold: true, align: AlignmentType.CENTER, width: 13, shading: 'D9D9D9' }),
+                    cMat('HORAS', { bold: true, align: AlignmentType.CENTER, width: 11, shading: 'D9D9D9' })
+                  ]
+                }),
+                new TableRow({
+                  children: [
+                    cMat(' ', { width: 4 }),
+                    cMat('', { width: 60 }),
+                    cMat('', { width: 12 }),
+                    cMat('', { width: 13 }),
+                    cMat('', { width: 11 })
+                  ]
+                })
+              ]
+            }));
+          });
+
+          return;
+        }
+
+  
         // HOJA GRUPAL LIMPIA
         childrenDoc.push(
           pTxt('HORARIO DE GRUPO', { bold: true, align: AlignmentType.CENTER, size: 18 }),
@@ -3288,6 +3551,188 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
       document.getElementById('zonaImpresionFormatos').innerHTML = '';
     });
   });
+
+    function construirHtmlIndividualOficialLimpio(h) {
+    const filasLic = [
+      'ATENCIÓN A GRUPO DE 1° A 6°',
+      'FUNCIONES ACADÉMICAS ESPECÍFICAS',
+      'INV. CON RECONOCIMIENTO INSTITUCIONAL',
+      'SUPERACIÓN ACADÉMICA',
+      'ASESORÍA 7° Y 8°',
+      'ASESOR METODOLÓGICO',
+      'GESTIÓN Y REPRESENTACIÓN INSTITUCIONAL',
+      'VINCULACIÓN Y REPRESENTACIÓN INTERINSTITUCIONAL',
+      'DIFUSIÓN DE LA CULTURA',
+      'TUTORÍAS',
+      'COORDINACIÓN, JEFATURA, ACT. DIRECTIVAS'
+    ];
+    const filasPos = [
+      'DOCENCIA EN POSGRADO',
+      'TUTORÍA Y DIRECCIÓN DE TESIS',
+      'ACTIVIDADES DE POSGRADO',
+      'COORDINACIÓN O JEFATURA DE POSGRADO'
+    ];
+
+    const filasGrid = [];
+    for (let hr = 7; hr <= 20; hr++) {
+      const idx = hr - 7;
+      let celdaDer = '';
+      if (idx <= 10) {
+        celdaDer = `<td colspan="3" style="font-size:6.5pt;white-space:nowrap;">${filasLic[idx]}</td><td class="text-center" style="font-size:7.4pt;">&nbsp;</td>`;
+      } else if (idx === 11) {
+        celdaDer = `<td colspan="3" class="bg-gris-inst text-center" style="font-size:7.1pt;">DIVISIÓN DE POSGRADO</td><td class="bg-gris-inst text-center" style="font-size:7.4pt;">0</td>`;
+      } else {
+        celdaDer = `<td colspan="3" style="font-size:6.5pt;white-space:nowrap;">${filasPos[idx - 12]}</td><td class="text-center" style="font-size:7.4pt;">&nbsp;</td>`;
+      }
+      filasGrid.push(`
+        <tr>
+          <td class="text-center" style="white-space:nowrap;font-size:7.3pt;">${hr}:00-${hr + 1}:00</td>
+          <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+          ${celdaDer}
+        </tr>`);
+    }
+
+    const filasExtraPos = `
+      <tr>
+        <td colspan="6" style="border:none;"></td>
+        <td colspan="3" style="font-size:6.5pt;white-space:nowrap;">${filasPos[2]}</td>
+        <td class="text-center" style="font-size:7.4pt;">&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="6" style="border:none;"></td>
+        <td colspan="3" style="font-size:6.5pt;white-space:nowrap;">${filasPos[3]}</td>
+        <td class="text-center" style="font-size:7.4pt;">&nbsp;</td>
+      </tr>`;
+
+    const tablaVacia = (titulo) => `
+      <table class="mt-2">
+        <thead>
+          <tr class="bg-gris-inst">
+            <th style="width:28px;"></th>
+            <th class="text-start">${titulo}</th>
+            <th class="text-center" style="width:85px;">SEMESTRE</th>
+            <th class="text-center" style="width:95px;">GRUPO</th>
+            <th class="text-center" style="width:65px;">HORAS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="height:18px;">&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>`;
+
+    return `
+      <div class="hoja-carta">
+        <div>
+          <div class="text-center mb-1">
+            <img src="header_ensm.png" alt="Encabezado Institucional" style="width:100%;max-height:100%;object-fit:contain;">
+          </div>
+
+          <div class="text-center fw-bold" style="font-size:9pt;line-height:1.25;">
+            <div>HORARIO INDIVIDUAL DE DOCENCIA EN LA LICENCIATURA Y/O POSGRADO</div>
+            <div>${h.subtituloTxt}</div>
+            <div>${h.semestreHdr}</div>
+            <div>CICLO ESCOLAR ${h.cicloTxt}</div>
+          </div>
+
+          <table class="tabla-sin-borde mt-1 mb-1" style="font-size:8.2pt;">
+            <tr>
+              <td class="fw-bold" style="width:68%;">${h.licEnEnsenanza}</td>
+              <td class="fw-bold text-end" style="width:14%;">FECHA:</td>
+              <td class="fw-bold text-center" style="width:18%;">${h.fechaTxt}</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td class="fw-bold text-end">TURNO:</td>
+              <td class="fw-bold text-center">${h.turnoTexto}</td>
+            </tr>
+          </table>
+
+          <table class="mb-2" style="font-size:8.3pt;">
+            <tr>
+              <td class="fw-bold text-center" style="width:13%;">DOCENTE</td>
+              <td class="fw-bold text-center" style="width:52%;">&nbsp;</td>
+              <td class="fw-bold text-center" style="width:27%;">HORAS DE NOMBRAMIENTO</td>
+              <td class="fw-bold text-center" style="width:8%;">&nbsp;</td>
+            </tr>
+          </table>
+
+          <div class="text-center fw-bold" style="font-size:8pt;">ESTANCIA EN LA ESCUELA NORMAL</div>
+          <table style="font-size:7.3pt;">
+            <thead>
+              <tr>
+                <th rowspan="2" class="text-center" style="width:10.5%;">HORARIO</th>
+                <th colspan="5" class="text-center" style="width:47.5%;">DÍAS</th>
+                <th colspan="3" class="text-center" style="width:36%;">DISTRIBUCIÓN DE ACTIVIDADES*</th>
+                <th class="text-center" style="width:6%;">HRS.</th>
+              </tr>
+              <tr>
+                <th class="text-center" style="width:9.5%;">LUNES</th>
+                <th class="text-center" style="width:9.5%;">MARTES</th>
+                <th class="text-center" style="width:9.5%;">MIÉRCOLES</th>
+                <th class="text-center" style="width:9.5%;">JUEVES</th>
+                <th class="text-center" style="width:9.5%;">VIERNES</th>
+                <td colspan="3" class="bg-gris-inst text-center" style="font-size:7.1pt;">DIVISIÓN LICENCIATURA</td>
+                <td class="bg-gris-inst text-center" style="font-size:7.4pt;">0</td>
+              </tr>
+            </thead>
+            <tbody>
+              ${filasGrid.join('')}
+              ${filasExtraPos}
+            </tbody>
+          </table>
+
+          <table class="mt-2" style="font-size:7.3pt;">
+            <tr>
+              <td rowspan="3" class="text-center fw-bold" style="width:13%;">OBSERVACIONES</td>
+              <td class="fw-bold" style="width:22%;">ASESOR DE LICENCIATURA</td>
+              <td class="text-center fw-bold" style="width:6%;">SI ( )</td>
+              <td class="text-center fw-bold" style="width:6%;">NO ( )</td>
+              <td class="fw-bold" style="width:31%;">LICENCIATURA (S):</td>
+              <td class="fw-bold" style="width:22%;">NO. DE ASESORADOS:</td>
+            </tr>
+            <tr>
+              <td class="fw-bold">ASESOR DE POSGRADO</td>
+              <td class="text-center fw-bold">SI ( )</td>
+              <td class="text-center fw-bold">NO ( )</td>
+              <td class="fw-bold">NIVEL:</td>
+              <td class="fw-bold">NO. DE ASESORADOS:</td>
+            </tr>
+            <tr>
+              <td colspan="5" style="font-size:6.7pt;font-weight:bold;">
+                * LAS ACTIVIDADES DEBERÁN ESTAR EN CONCORDANCIA CON PLAN E INFORME DE TRABAJO DE ACTIVIDADES<br>
+                * EL ÁREA SOMBREADA REPRESENTA EL HORARIO ACORDE A SUS HORAS DE NOMBRAMIENTO.
+              </td>
+            </tr>
+          </table>
+
+          ${tablaVacia('ASIGNATURA(S) CURRICULAR(ES)')}
+          ${tablaVacia('ACTIVIDADES DE FORTALECIMIENTO')}
+          ${tablaVacia('ASIGNATURA(S) CURRICULAR(ES) DE POSGRADO')}
+        </div>
+
+        <div class="mt-2">
+          <table class="tabla-sin-borde text-center" style="width:100%;table-layout:fixed;font-size:7.6pt;font-weight:bold;">
+            <tr>
+              <td style="vertical-align:top;padding:0 6px 34px 6px;">${h.puestoCoord}</td>
+              <td style="vertical-align:top;padding:0 6px 34px 6px;">DIVISIÓN DE LICENCIATURAS</td>
+              <td style="vertical-align:top;padding:0 6px 34px 6px;">SUBDIRECCIÓN ACADÉMICA</td>
+            </tr>
+            <tr>
+              <td style="padding:0 8px;vertical-align:top;"><div style="border-top:1px solid #000;padding-top:4px;">${h.nombreCoord}</div></td>
+              <td style="padding:0 8px;vertical-align:top;"><div style="border-top:1px solid #000;padding-top:4px;">DIANA ISELA GUZMÁN LÓPEZ</div></td>
+              <td style="padding:0 8px;vertical-align:top;"><div style="border-top:1px solid #000;padding-top:4px;">AIDÉ RAQUEL CUELLAR SALAZAR</div></td>
+            </tr>
+          </table>
+          <div class="text-end" style="font-size:5.5pt;margin-top:2px;line-height:1.1;">
+            ARCS/DIGL/RHSF/${h.inicialesCoord}<br>E-DL
+          </div>
+          <div class="text-center mt-1">
+            <img src="footer_ensm.png" alt="Pie de página Institucional" style="width:100%;max-height:75%;object-fit:contain;">
+          </div>
+        </div>
+      </div>`;
+  }
+
 </script>
 </body>
 </html>
