@@ -699,6 +699,7 @@
       { id: 'lic_1', nivel: 'LICENCIATURA', nombre: 'Inv. con Rec. Institucional', hasAses: false },
       { id: 'lic_2', nivel: 'LICENCIATURA', nombre: 'Superación Académica', hasAses: false },
       { id: 'lic_3', nivel: 'LICENCIATURA', nombre: 'Asesoría 7° y 8°', hasAses: true },
+      { id: 'lic_3b', nivel: 'LICENCIATURA', nombre: 'Asesor Metodológico', hasAses: false }, // Cambia a true si también lleva # Asesorados
       { id: 'lic_4', nivel: 'LICENCIATURA', nombre: 'Vinc. y Rep. Interinstitucional', hasAses: false },
       { id: 'lic_5', nivel: 'LICENCIATURA', nombre: 'Gest. y Rep. Institucional', hasAses: false },
       { id: 'lic_6', nivel: 'LICENCIATURA', nombre: 'Difusión de la cultura', hasAses: false },
@@ -1484,6 +1485,7 @@ function construirHtmlHorarioIndividual(idDoc) {
       { label: 'INV. CON RECONOCIMIENTO INSTITUCIONAL', hrs: getHrsAct(['Inv. con Rec. Institucional', 'Investigación con reconocimiento institucional']) },
       { label: 'SUPERACIÓN ACADÉMICA', hrs: getHrsAct(['Superación Académica']) },
       { label: 'ASESORÍA 7° Y 8°', hrs: getHrsAct(['Asesoría 7° y 8°']) },
+      { label: 'ASESOR METODOLÓGICO', hrs: getHrsAct(['Asesor Metodológico']) },
       { label: 'GESTIÓN Y REPRESENTACIÓN INSTITUCIONAL', hrs: getHrsAct(['Gest. y Rep. Institucional', 'Gestión y representación institucional']) },
       { label: 'VINCULACIÓN Y REPRESENTACIÓN INTERINSTITUCIONAL', hrs: getHrsAct(['Vinc. y Rep. Interinstitucional', 'Vinculación y representación interinstitucional']) },
       { label: 'DIFUSIÓN DE LA CULTURA', hrs: getHrsAct(['Difusión de la cultura']) },
@@ -1545,15 +1547,15 @@ const diasCols = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'];
         return `<td class="text-center fw-bold ${sombreado ? 'celda-jornada' : ''}" style="font-size:${textoCelda.length > 5 ? '6pt' : '8pt'};">${textoCelda}</td>`;
       }).join('');
 
-      let celdaDer = '';
-      if (idxFila >= 0 && idxFila <= 9) {
+    let celdaDer = '';
+      if (idxFila >= 0 && idxFila <= 10) {
         const actItem = filasLic[idxFila];
-        celdaDer = `<td colspan="3" style="font-size:6.6pt;white-space:nowrap;">${actItem.label}</td><td class="text-center fw-bold" style="font-size:7.5pt;">${actItem.hrs || ''}</td>`;
-      } else if (idxFila === 10) {
-        celdaDer = `<td colspan="3" class="bg-gris-inst text-center" style="font-size:7.2pt;">DIVISIÓN DE POSGRADO</td><td class="bg-gris-inst text-center" style="font-size:7.5pt;">${totalPos || 0}</td>`;
+        celdaDer = `<td colspan="3" style="font-size:6.5pt;white-space:nowrap;">${actItem.label}</td><td class="text-center fw-bold" style="font-size:7.4pt;">${actItem.hrs || ''}</td>`;
+      } else if (idxFila === 11) {
+        celdaDer = `<td colspan="3" class="bg-gris-inst text-center" style="font-size:7.1pt;">DIVISIÓN DE POSGRADO</td><td class="bg-gris-inst text-center" style="font-size:7.4pt;">${totalPos || 0}</td>`;
       } else {
-        const posItem = filasPos[idxFila - 11];
-        celdaDer = `<td colspan="3" style="font-size:6.6pt;white-space:nowrap;">${posItem ? posItem.label : ''}</td><td class="text-center fw-bold" style="font-size:7.5pt;">${posItem && posItem.hrs ? posItem.hrs : ''}</td>`;
+        const posItem = filasPos[idxFila - 12];
+        celdaDer = `<td colspan="3" style="font-size:6.5pt;white-space:nowrap;">${posItem ? posItem.label : ''}</td><td class="text-center fw-bold" style="font-size:7.4pt;">${posItem && posItem.hrs ? posItem.hrs : ''}</td>`;
       }
 
       filasGrid.push(`
@@ -1567,12 +1569,16 @@ const diasCols = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'];
     const filaExtraPos = `
       <tr>
         <td colspan="6" style="border:none;"></td>
-        <td colspan="3" style="font-size:6.6pt;white-space:nowrap;">${filasPos[3].label}</td>
-        <td class="text-center fw-bold" style="font-size:7.5pt;">${filasPos[3].hrs || ''}</td>
+        <td colspan="3" style="font-size:6.5pt;white-space:nowrap;">${filasPos[2].label}</td>
+        <td class="text-center fw-bold" style="font-size:7.4pt;">${filasPos[2].hrs || ''}</td>
+      </tr>
+      <tr>
+        <td colspan="6" style="border:none;"></td>
+        <td colspan="3" style="font-size:6.5pt;white-space:nowrap;">${filasPos[3].label}</td>
+        <td class="text-center fw-bold" style="font-size:7.4pt;">${filasPos[3].hrs || ''}</td>
       </tr>`;
-    
-    
-    const renderTablaInferior = (titulo, lista) => {
+      
+      const renderTablaInferior = (titulo, lista) => {
       const rows = lista.length > 0
         ? lista.map(x => `
             <tr>
