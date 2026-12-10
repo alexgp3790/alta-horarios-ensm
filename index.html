@@ -3109,8 +3109,18 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
             shading: opts.shading ? { type: ShadingType.CLEAR, fill: opts.shading } : undefined,
             children: [pMat(txt, { bold: opts.bold, align: opts.align, size: opts.size })]
           });
+          childrenDoc.push(
+            pTxt('HORARIO INDIVIDUAL DE DOCENCIA EN LA LICENCIATURA Y/O POSGRADO', { bold: true, align: AlignmentType.CENTER, size: 17 }),
+            pTxt(h.subtituloTxt, { bold: true, align: AlignmentType.CENTER, size: 15 }),
+            pTxt(h.semestreHdr, { bold: true, align: AlignmentType.CENTER, size: 15 }),
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              spacing: { before: 0, after: 40 },
+              children: [new TextRun({ text: `CICLO ESCOLAR ${h.cicloTxt}`, bold: true, size: 15, font: 'Noto Sans' })]
+            })
+          );
 
-                    childrenDoc.push(new Table({
+       childrenDoc.push(new Table({
             width: { size: 11240, type: WidthType.DXA },
             columnWidths: [7640, 1570, 2030],
             layout: TableLayoutType.FIXED,
