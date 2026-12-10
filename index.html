@@ -964,10 +964,11 @@
     });
   });
 
-  document.querySelectorAll('input[name="modoGrupo"]').forEach(r => r.addEventListener('change', () => {
-    actualizarNombreGrupo();
-    evaluarTodosLosBloques();
-  }));
+document.querySelectorAll('input[name="modoGrupo"]').forEach(r => r.addEventListener('change', () => {
+  configurarControlesGrupo();
+  actualizarNombreGrupo();
+  evaluarTodosLosBloques();
+}));
 function esLicConGruposAB(lic) {
     return ['ESPAÑOL', 'MATEMÁTICAS', 'INGLÉS'].includes(String(lic || '').trim().toUpperCase());
   }
@@ -979,9 +980,16 @@ function esLicConGruposAB(lic) {
     const radFusion = document.getElementById('modoFusion');
     const radNormal = document.getElementById('modoNormal');
 
+  function configurarControlesGrupo() {
+    const lic = document.getElementById('cmbLicMateria').value;
+    const cmbLetra = document.getElementById('cmbLetra');
+    const txtGrupo = document.getElementById('txtGrupoFinal');
+    const radFusion = document.getElementById('modoFusion');
+    const radNormal = document.getElementById('modoNormal');
+
     const tieneAB = esLicConGruposAB(lic);
 
-    // 1. Habilitar/bloquear selector de letra (A/B) y botón Fusión (A+B)
+    // 1. Habilitar/bloquear selector de letra (A/B) y botón Fusión (A+B) según la licenciatura
     cmbLetra.disabled = !tieneAB;
     if (!tieneAB) cmbLetra.value = '';
 
@@ -991,11 +999,7 @@ function esLicConGruposAB(lic) {
     }
 
     // 2. Habilitar/bloquear Turno según modalidad (en Mixto M/V el turno va implícito)
-    const modo = document.querySelectorAll('input[name="modoGrupo"]').forEach(r => r.addEventListener('change', () => {
-    configurarControlesGrupo();
-    actualizarNombreGrupo();
-    evaluarTodosLosBloques();
-  }));
+    const modo = document.querySelector('input[name="modoGrupo"]:checked').value;
     const cmbTurno = document.getElementById('cmbTurno');
     if (modo === 'MIXTO') {
       cmbTurno.value = '';
@@ -1007,7 +1011,6 @@ function esLicConGruposAB(lic) {
     txtGrupo.readOnly = (lic !== 'DOCENCIA EN POSGRADO');
     if (!txtGrupo.readOnly) txtGrupo.value = '';
   }
-
   function actualizarNombreGrupo() {
     const lic = document.getElementById('cmbLicMateria').value;
     const sem = document.getElementById('cmbSemestre').value;
@@ -1707,37 +1710,37 @@ const diasCols = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'];
             </tbody>
           </table>
          
-          <table class="mt-2" style="font-size:7.2pt;">
-            <tr>
-              <td rowspan="4" class="text-center fw-bold" style="width:13%;">OBSERVACIONES</td>
-              <td class="fw-bold" style="width:22%;">ASESOR DE LICENCIATURA</td>
-              <td class="text-center fw-bold" style="width:6%;">SI ( )</td>
-              <td class="text-center fw-bold" style="width:6%;">NO ( )</td>
-              <td class="fw-bold" style="width:31%;">LICENCIATURA (S):</td>
-              <td class="fw-bold" style="width:22%;">NO. DE ASESORADOS:</td>
-            </tr>
-            <tr>
-              <td class="fw-bold">ASESOR METODOLÓGICO</td>
-              <td class="text-center fw-bold">SI ( )</td>
-              <td class="text-center fw-bold">NO ( )</td>
-              <td class="fw-bold">LICENCIATURA (S):</td>
-              <td class="fw-bold">NO. DE ASESORADOS:</td>
-            </tr>
-            <tr>
-              <td class="fw-bold">ASESOR DE POSGRADO</td>
-              <td class="text-center fw-bold">SI ( )</td>
-              <td class="text-center fw-bold">NO ( )</td>
-              <td class="fw-bold">NIVEL:</td>
-              <td class="fw-bold">NO. DE ASESORADOS:</td>
-            </tr>
-            <tr>
-              <td colspan="5" style="font-size:6.6pt;font-weight:bold;">
-                * LAS ACTIVIDADES DEBERÁN ESTAR EN CONCORDANCIA CON PLAN E INFORME DE TRABAJO DE ACTIVIDADES<br>
-                * EL ÁREA SOMBREADA REPRESENTA EL HORARIO ACORDE A SUS HORAS DE NOMBRAMIENTO.
-              </td>
-            </tr>
-          </table>
-          
+         <table class="mt-2" style="font-size:7.2pt;">
+         <tr>
+           <td rowspan="4" class="text-center fw-bold" style="width:13%;">OBSERVACIONES</td>
+           <td class="fw-bold" style="width:22%;">ASESOR DE LICENCIATURA</td>
+           <td class="text-center fw-bold" style="width:6%;">SI ( )</td>
+           <td class="text-center fw-bold" style="width:6%;">NO ( )</td>
+           <td class="fw-bold" style="width:31%;">LICENCIATURA (S):</td>
+           <td class="fw-bold" style="width:22%;">NO. DE ASESORADOS:</td>
+         </tr>
+         <tr>
+           <td class="fw-bold">ASESOR METODOLÓGICO</td>
+           <td class="text-center fw-bold">SI ( )</td>
+           <td class="text-center fw-bold">NO ( )</td>
+           <td class="fw-bold">LICENCIATURA (S):</td>
+           <td class="fw-bold">NO. DE ASESORADOS:</td>
+         </tr>
+         <tr>
+           <td class="fw-bold">ASESOR DE POSGRADO</td>
+           <td class="text-center fw-bold">SI ( )</td>
+           <td class="text-center fw-bold">NO ( )</td>
+           <td class="fw-bold">NIVEL:</td>
+           <td class="fw-bold">NO. DE ASESORADOS:</td>
+         </tr>
+         <tr>
+           <td colspan="5" style="font-size:6.6pt;font-weight:bold;">
+             * LAS ACTIVIDADES DEBERÁN ESTAR EN CONCORDANCIA CON PLAN E INFORME DE TRABAJO DE ACTIVIDADES<br>
+             * EL ÁREA SOMBREADA REPRESENTA EL HORARIO ACORDE A SUS HORAS DE NOMBRAMIENTO.
+           </td>
+         </tr>
+       </table>
+       
           ${renderTablaInferior('ASIGNATURA(S) CURRICULAR(ES)', listaCurriculares)}
           ${renderTablaInferior('ACTIVIDADES DE FORTALECIMIENTO', listaFortalecimiento)}
           ${renderTablaInferior('ASIGNATURA(S) CURRICULAR(ES) DE POSGRADO', listaPosgrado)}
