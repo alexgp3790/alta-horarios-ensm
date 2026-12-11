@@ -1710,36 +1710,36 @@ const diasCols = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'];
             </tbody>
           </table>
          
-         <table class="mt-2" style="font-size:7.2pt;">
-         <tr>
-           <td rowspan="4" class="text-center fw-bold" style="width:13%;">OBSERVACIONES</td>
-           <td class="fw-bold" style="width:22%;">ASESOR DE LICENCIATURA</td>
-           <td class="text-center fw-bold" style="width:6%;">SI ( )</td>
-           <td class="text-center fw-bold" style="width:6%;">NO ( )</td>
-           <td class="fw-bold" style="width:31%;">LICENCIATURA (S):</td>
-           <td class="fw-bold" style="width:22%;">NO. DE ASESORADOS:</td>
-         </tr>
-         <tr>
-           <td class="fw-bold">ASESOR METODOLÓGICO</td>
-           <td class="text-center fw-bold">SI ( )</td>
-           <td class="text-center fw-bold">NO ( )</td>
-           <td class="fw-bold">LICENCIATURA (S):</td>
-           <td class="fw-bold">NO. DE ASESORADOS:</td>
-         </tr>
-         <tr>
-           <td class="fw-bold">ASESOR DE POSGRADO</td>
-           <td class="text-center fw-bold">SI ( )</td>
-           <td class="text-center fw-bold">NO ( )</td>
-           <td class="fw-bold">NIVEL:</td>
-           <td class="fw-bold">NO. DE ASESORADOS:</td>
-         </tr>
-         <tr>
-           <td colspan="5" style="font-size:6.6pt;font-weight:bold;">
-             * LAS ACTIVIDADES DEBERÁN ESTAR EN CONCORDANCIA CON PLAN E INFORME DE TRABAJO DE ACTIVIDADES<br>
-             * EL ÁREA SOMBREADA REPRESENTA EL HORARIO ACORDE A SUS HORAS DE NOMBRAMIENTO.
-           </td>
-         </tr>
-       </table>
+        <table class="mt-2" style="font-size:7.2pt;">
+           <tr>
+             <td rowspan="4" class="text-center fw-bold" style="width:13%;">OBSERVACIONES</td>
+             <td class="fw-bold" style="width:22%;">ASESOR DE LICENCIATURA</td>
+             <td class="text-center fw-bold" style="width:6%;">SI (${asesLic > 0 ? 'X' : ' '})</td>
+             <td class="text-center fw-bold" style="width:6%;">NO (${asesLic > 0 ? ' ' : 'X'})</td>
+             <td class="fw-bold" style="width:31%;">LICENCIATURA (S): <span class="fw-normal">${licAsesNom}</span></td>
+             <td class="fw-bold" style="width:22%;">NO. DE ASESORADOS: <span class="fw-normal">${asesLic || ''}</span></td>
+           </tr>
+           <tr>
+             <td class="fw-bold">ASESOR METODOLÓGICO</td>
+             <td class="text-center fw-bold">SI (${asesMet > 0 ? 'X' : ' '})</td>
+             <td class="text-center fw-bold">NO (${asesMet > 0 ? ' ' : 'X'})</td>
+             <td class="fw-bold">LICENCIATURA (S): <span class="fw-normal">${metAsesNom}</span></td>
+             <td class="fw-bold">NO. DE ASESORADOS: <span class="fw-normal">${asesMet || ''}</span></td>
+           </tr>
+           <tr>
+             <td class="fw-bold">ASESOR DE POSGRADO</td>
+             <td class="text-center fw-bold">SI (${asesPos > 0 ? 'X' : ' '})</td>
+             <td class="text-center fw-bold">NO (${asesPos > 0 ? ' ' : 'X'})</td>
+             <td class="fw-bold">NIVEL: <span class="fw-normal">${posAsesNom}</span></td>
+             <td class="fw-bold">NO. DE ASESORADOS: <span class="fw-normal">${asesPos || ''}</span></td>
+           </tr>
+           <tr>
+             <td colspan="5" style="font-size:6.6pt;font-weight:bold;">
+               * LAS ACTIVIDADES DEBERÁN ESTAR EN CONCORDANCIA CON PLAN E INFORME DE TRABAJO DE ACTIVIDADES<br>
+               * EL ÁREA SOMBREADA REPRESENTA EL HORARIO ACORDE A SUS HORAS DE NOMBRAMIENTO.
+             </td>
+           </tr>
+         </table>
        
           ${renderTablaInferior('ASIGNATURA(S) CURRICULAR(ES)', listaCurriculares)}
           ${renderTablaInferior('ACTIVIDADES DE FORTALECIMIENTO', listaFortalecimiento)}
@@ -3710,29 +3710,37 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
             </tbody>
           </table>
 
-          <table class="mt-2" style="font-size:7.3pt;">
-            <tr>
-              <td rowspan="3" class="text-center fw-bold" style="width:13%;">OBSERVACIONES</td>
-              <td class="fw-bold" style="width:22%;">ASESOR DE LICENCIATURA</td>
-              <td class="text-center fw-bold" style="width:6%;">SI ( )</td>
-              <td class="text-center fw-bold" style="width:6%;">NO ( )</td>
-              <td class="fw-bold" style="width:31%;">LICENCIATURA (S):</td>
-              <td class="fw-bold" style="width:22%;">NO. DE ASESORADOS:</td>
-            </tr>
-            <tr>
-              <td class="fw-bold">ASESOR DE POSGRADO</td>
-              <td class="text-center fw-bold">SI ( )</td>
-              <td class="text-center fw-bold">NO ( )</td>
-              <td class="fw-bold">NIVEL:</td>
-              <td class="fw-bold">NO. DE ASESORADOS:</td>
-            </tr>
-            <tr>
-              <td colspan="5" style="font-size:6.7pt;font-weight:bold;">
-                * LAS ACTIVIDADES DEBERÁN ESTAR EN CONCORDANCIA CON PLAN E INFORME DE TRABAJO DE ACTIVIDADES<br>
-                * EL ÁREA SOMBREADA REPRESENTA EL HORARIO ACORDE A SUS HORAS DE NOMBRAMIENTO.
-              </td>
-            </tr>
-          </table>
+<table class="mt-2" style="font-size:7.2pt;">
+           <tr>
+             <td rowspan="4" class="text-center fw-bold" style="width:13%;">OBSERVACIONES</td>
+             <td class="fw-bold" style="width:22%;">ASESOR DE LICENCIATURA</td>
+             <td class="text-center fw-bold" style="width:6%;">SI ( )</td>
+             <td class="text-center fw-bold" style="width:6%;">NO ( )</td>
+             <td class="fw-bold" style="width:31%;">LICENCIATURA (S):</td>
+             <td class="fw-bold" style="width:22%;">NO. DE ASESORADOS:</td>
+           </tr>
+           <tr>
+             <td class="fw-bold">ASESOR METODOLÓGICO</td>
+             <td class="text-center fw-bold">SI ( )</td>
+             <td class="text-center fw-bold">NO ( )</td>
+             <td class="fw-bold">LICENCIATURA (S):</td>
+             <td class="fw-bold">NO. DE ASESORADOS:</td>
+           </tr>
+           <tr>
+             <td class="fw-bold">ASESOR DE POSGRADO</td>
+             <td class="text-center fw-bold">SI ( )</td>
+             <td class="text-center fw-bold">NO ( )</td>
+             <td class="fw-bold">NIVEL:</td>
+             <td class="fw-bold">NO. DE ASESORADOS:</td>
+           </tr>
+           <tr>
+             <td colspan="5" style="font-size:6.6pt;font-weight:bold;">
+               * LAS ACTIVIDADES DEBERÁN ESTAR EN CONCORDANCIA CON PLAN E INFORME DE TRABAJO DE ACTIVIDADES<br>
+               * EL ÁREA SOMBREADA REPRESENTA EL HORARIO ACORDE A SUS HORAS DE NOMBRAMIENTO.
+             </td>
+           </tr>
+         </table>
+```[cite: 14]
 
           ${tablaVacia('ASIGNATURA(S) CURRICULAR(ES)')}
           ${tablaVacia('ACTIVIDADES DE FORTALECIMIENTO')}
