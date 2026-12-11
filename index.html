@@ -973,12 +973,6 @@ function esLicConGruposAB(lic) {
     return ['ESPAÑOL', 'MATEMÁTICAS', 'INGLÉS'].includes(String(lic || '').trim().toUpperCase());
   }
 
-  function configurarControlesGrupo() {
-    const lic = document.getElementById('cmbLicMateria').value;
-    const cmbLetra = document.getElementById('cmbLetra');
-    const txtGrupo = document.getElementById('txtGrupoFinal');
-    const radFusion = document.getElementById('modoFusion');
-    const radNormal = document.getElementById('modoNormal');
 
   function configurarControlesGrupo() {
     const lic = document.getElementById('cmbLicMateria').value;
