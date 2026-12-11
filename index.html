@@ -3097,22 +3097,29 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           return;
         }
 
-        if (h.tipoHoja === 'INDIVIDUAL_OFICIAL') {
+
+                  if (h.tipoHoja === 'INDIVIDUAL_OFICIAL') {
           const pMat = (txt, opts = {}) => new Paragraph({
             alignment: opts.align || AlignmentType.LEFT,
-            spacing: { before: 0, after: 0, line: 195 },
+            spacing: { before: 0, after: 0, line: 185 },
             children: [
               new TextRun({
                 text: String(txt ?? ''),
                 bold: !!opts.bold,
-                size: opts.size || 12, // 6 pt para que la matriz de 18 filas quepa holgada en 1 página
+                size: opts.size || 12,
                 font: 'Noto Sans'
               })
             ]
           });
-          const mMat = { top: 16, bottom: 16, left: 45, right: 45 };
+
+          const mMat = { top: 10, bottom: 10, left: 35, right: 35 };
+
+          // 10 columnas de la matriz (suma exacta = 11240 DXA)
+          const COLS_MATRIZ = [1180, 1068, 1068, 1068, 1068, 1068, 1350, 1350, 1350, 670];
+          const sumaCols = (ini, cant) => COLS_MATRIZ.slice(ini, ini + cant).reduce((a, b) => a + b, 0);
+
           const cMat = (txt, opts = {}) => new TableCell({
-            width: opts.width ? { size: opts.width, type: WidthType.PERCENTAGE } : undefined,
+            width: opts.dxa ? { size: opts.dxa, type: WidthType.DXA } : undefined,
             columnSpan: opts.colSpan || 1,
             rowSpan: opts.rowSpan || 1,
             verticalAlign: VerticalAlign.CENTER,
@@ -3121,18 +3128,19 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
             shading: opts.shading ? { type: ShadingType.CLEAR, fill: opts.shading } : undefined,
             children: [pMat(txt, { bold: opts.bold, align: opts.align, size: opts.size })]
           });
+
           childrenDoc.push(
             pTxt('HORARIO INDIVIDUAL DE DOCENCIA EN LA LICENCIATURA Y/O POSGRADO', { bold: true, align: AlignmentType.CENTER, size: 17 }),
             pTxt(h.subtituloTxt, { bold: true, align: AlignmentType.CENTER, size: 15 }),
             pTxt(h.semestreHdr, { bold: true, align: AlignmentType.CENTER, size: 15 }),
             new Paragraph({
               alignment: AlignmentType.CENTER,
-              spacing: { before: 0, after: 40 },
+              spacing: { before: 0, after: 35 },
               children: [new TextRun({ text: `CICLO ESCOLAR ${h.cicloTxt}`, bold: true, size: 15, font: 'Noto Sans' })]
             })
           );
 
-       childrenDoc.push(new Table({
+          childrenDoc.push(new Table({
             width: { size: 11240, type: WidthType.DXA },
             columnWidths: [7640, 1570, 2030],
             layout: TableLayoutType.FIXED,
@@ -3170,10 +3178,9 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
             ]
           }));
 
-
           childrenDoc.push(new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { before: 35, after: 15 },
+            spacing: { before: 30, after: 15 },
             children: [new TextRun({ text: 'ESTANCIA EN LA ESCUELA NORMAL', bold: true, size: 14, font: 'Noto Sans' })]
           }));
 
@@ -3201,20 +3208,20 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
             new TableRow({
               tableHeader: true,
               children: [
-                cMat('HORARIO', { bold: true, align: AlignmentType.CENTER, rowSpan: 2, width: 10.5 }),
-                cMat('DÍAS', { bold: true, align: AlignmentType.CENTER, colSpan: 5, width: 47.5 }),
-                cMat('DISTRIBUCIÓN DE ACTIVIDADES*', { bold: true, align: AlignmentType.CENTER, colSpan: 3, width: 36 }),
-                cMat('HRS.', { bold: true, align: AlignmentType.CENTER, width: 6 })
+                cMat('HORARIO', { bold: true, align: AlignmentType.CENTER, rowSpan: 2, dxa: COLS_MATRIZ[0] }),
+                cMat('DÍAS', { bold: true, align: AlignmentType.CENTER, colSpan: 5, dxa: sumaCols(1, 5) }),
+                cMat('DISTRIBUCIÓN DE ACTIVIDADES*', { bold: true, align: AlignmentType.CENTER, colSpan: 3, dxa: sumaCols(6, 3) }),
+                cMat('HRS.', { bold: true, align: AlignmentType.CENTER, dxa: COLS_MATRIZ[9] })
               ]
             }),
             new TableRow({
               tableHeader: true,
               children: [
-                ...['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'].map(d =>
-                  cMat(d, { bold: true, align: AlignmentType.CENTER, width: 9.5 })
+                ...['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'].map((d, i) =>
+                  cMat(d, { bold: true, align: AlignmentType.CENTER, dxa: COLS_MATRIZ[i + 1] })
                 ),
-                cMat('DIVISIÓN LICENCIATURA', { bold: true, align: AlignmentType.CENTER, colSpan: 3, width: 36, shading: 'D9D9D9' }),
-                cMat('0', { bold: true, align: AlignmentType.CENTER, width: 6, shading: 'D9D9D9' })
+                cMat('DIVISIÓN LICENCIATURA', { bold: true, align: AlignmentType.CENTER, colSpan: 3, dxa: sumaCols(6, 3), shading: 'D9D9D9' }),
+                cMat('0', { bold: true, align: AlignmentType.CENTER, dxa: COLS_MATRIZ[9], shading: 'D9D9D9' })
               ]
             })
           ];
@@ -3224,25 +3231,29 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
             let celdasDer = [];
             if (idx <= 10) {
               celdasDer = [
-                cMat(filasLicDocx[idx], { colSpan: 3, width: 36, size: 11 }),
-                cMat('', { align: AlignmentType.CENTER, width: 6 })
+                cMat(filasLicDocx[idx], { colSpan: 3, dxa: sumaCols(6, 3), size: 11 }),
+                cMat('', { align: AlignmentType.CENTER, dxa: COLS_MATRIZ[9] })
               ];
             } else if (idx === 11) {
               celdasDer = [
-                cMat('DIVISIÓN DE POSGRADO', { bold: true, align: AlignmentType.CENTER, colSpan: 3, width: 36, shading: 'D9D9D9' }),
-                cMat('0', { bold: true, align: AlignmentType.CENTER, width: 6, shading: 'D9D9D9' })
+                cMat('DIVISIÓN DE POSGRADO', { bold: true, align: AlignmentType.CENTER, colSpan: 3, dxa: sumaCols(6, 3), shading: 'D9D9D9' }),
+                cMat('0', { bold: true, align: AlignmentType.CENTER, dxa: COLS_MATRIZ[9], shading: 'D9D9D9' })
               ];
             } else {
               celdasDer = [
-                cMat(filasPosDocx[idx - 12], { colSpan: 3, width: 36, size: 11 }),
-                cMat('', { align: AlignmentType.CENTER, width: 6 })
+                cMat(filasPosDocx[idx - 12], { colSpan: 3, dxa: sumaCols(6, 3), size: 11 }),
+                cMat('', { align: AlignmentType.CENTER, dxa: COLS_MATRIZ[9] })
               ];
             }
 
             rowsMatriz.push(new TableRow({
               children: [
-                cMat(`${hr}:00-${hr + 1}:00`, { align: AlignmentType.CENTER, width: 10.5 }),
-                cMat('', { width: 9.5 }), cMat('', { width: 9.5 }), cMat('', { width: 9.5 }), cMat('', { width: 9.5 }), cMat('', { width: 9.5 }),
+                cMat(`${hr}:00-${hr + 1}:00`, { align: AlignmentType.CENTER, dxa: COLS_MATRIZ[0] }),
+                cMat('', { dxa: COLS_MATRIZ[1] }),
+                cMat('', { dxa: COLS_MATRIZ[2] }),
+                cMat('', { dxa: COLS_MATRIZ[3] }),
+                cMat('', { dxa: COLS_MATRIZ[4] }),
+                cMat('', { dxa: COLS_MATRIZ[5] }),
                 ...celdasDer
               ]
             }));
@@ -3251,91 +3262,100 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
           [2, 3].forEach(posIdx => {
             rowsMatriz.push(new TableRow({
               children: [
-                cMat('', { colSpan: 6, width: 58, noBorder: true }),
-                cMat(filasPosDocx[posIdx], { colSpan: 3, width: 36, size: 11 }),
-                cMat('', { align: AlignmentType.CENTER, width: 6 })
+                cMat('', { colSpan: 6, dxa: sumaCols(0, 6), noBorder: true }),
+                cMat(filasPosDocx[posIdx], { colSpan: 3, dxa: sumaCols(6, 3), size: 11 }),
+                cMat('', { align: AlignmentType.CENTER, dxa: COLS_MATRIZ[9] })
               ]
             }));
           });
 
           childrenDoc.push(new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
+            width: { size: 11240, type: WidthType.DXA },
+            columnWidths: COLS_MATRIZ,
             layout: TableLayoutType.FIXED,
             rows: rowsMatriz
           }));
 
+          // Tabla OBSERVACIONES con anchos exactos en DXA (suma = 11240 DXA)
+          const COLS_OBS = [1460, 2470, 675, 675, 3485, 2475];
+          const sumaObs = (ini, cant) => COLS_OBS.slice(ini, ini + cant).reduce((a, b) => a + b, 0);
 
+          childrenDoc.push(new Paragraph({ spacing: { before: 25, after: 0 }, children: [] }));
           childrenDoc.push(new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
+            width: { size: 11240, type: WidthType.DXA },
+            columnWidths: COLS_OBS,
             layout: TableLayoutType.FIXED,
             rows: [
               new TableRow({
                 children: [
-                  cMat('OBSERVACIONES', { bold: true, align: AlignmentType.CENTER, rowSpan: 4, width: 13 }),
-                  cMat('ASESOR DE LICENCIATURA', { bold: true, width: 22 }),
-                  cMat('SI (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
-                  cMat('NO (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
-                  cMat('LICENCIATURA (S):', { bold: true, width: 31 }),
-                  cMat('NO. DE ASESORADOS:', { bold: true, width: 22 })
+                  cMat('OBSERVACIONES', { bold: true, align: AlignmentType.CENTER, rowSpan: 4, dxa: COLS_OBS[0] }),
+                  cMat('ASESOR DE LICENCIATURA', { bold: true, dxa: COLS_OBS[1] }),
+                  cMat('SI (  )', { bold: true, align: AlignmentType.CENTER, dxa: COLS_OBS[2] }),
+                  cMat('NO (  )', { bold: true, align: AlignmentType.CENTER, dxa: COLS_OBS[3] }),
+                  cMat('LICENCIATURA (S):', { bold: true, dxa: COLS_OBS[4] }),
+                  cMat('NO. DE ASESORADOS:', { bold: true, dxa: COLS_OBS[5] })
                 ]
               }),
               new TableRow({
                 children: [
-                  cMat('ASESOR METODOLÓGICO', { bold: true, width: 22 }),
-                  cMat('SI (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
-                  cMat('NO (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
-                  cMat('LICENCIATURA (S):', { bold: true, width: 31 }),
-                  cMat('NO. DE ASESORADOS:', { bold: true, width: 22 })
+                  cMat('ASESOR METODOLÓGICO', { bold: true, dxa: COLS_OBS[1] }),
+                  cMat('SI (  )', { bold: true, align: AlignmentType.CENTER, dxa: COLS_OBS[2] }),
+                  cMat('NO (  )', { bold: true, align: AlignmentType.CENTER, dxa: COLS_OBS[3] }),
+                  cMat('LICENCIATURA (S):', { bold: true, dxa: COLS_OBS[4] }),
+                  cMat('NO. DE ASESORADOS:', { bold: true, dxa: COLS_OBS[5] })
                 ]
               }),
               new TableRow({
                 children: [
-                  cMat('ASESOR DE POSGRADO', { bold: true, width: 22 }),
-                  cMat('SI (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
-                  cMat('NO (  )', { bold: true, align: AlignmentType.CENTER, width: 6 }),
-                  cMat('NIVEL:', { bold: true, width: 31 }),
-                  cMat('NO. DE ASESORADOS:', { bold: true, width: 22 })
+                  cMat('ASESOR DE POSGRADO', { bold: true, dxa: COLS_OBS[1] }),
+                  cMat('SI (  )', { bold: true, align: AlignmentType.CENTER, dxa: COLS_OBS[2] }),
+                  cMat('NO (  )', { bold: true, align: AlignmentType.CENTER, dxa: COLS_OBS[3] }),
+                  cMat('NIVEL:', { bold: true, dxa: COLS_OBS[4] }),
+                  cMat('NO. DE ASESORADOS:', { bold: true, dxa: COLS_OBS[5] })
                 ]
               }),
               new TableRow({
                 children: [
                   new TableCell({
                     columnSpan: 5,
-                    width: { size: 87, type: WidthType.PERCENTAGE },
+                    width: { size: sumaObs(1, 5), type: WidthType.DXA },
                     borders: bordesCelda,
                     margins: mMat,
                     children: [
-                      pMat('* LAS ACTIVIDADES DEBERÁN ESTAR EN CONCORDANCIA CON PLAN E INFORME DE TRABAJO DE ACTIVIDADES', { bold: true, size: 10.5 }),
-                      pMat('* EL ÁREA SOMBREADA REPRESENTA EL HORARIO ACORDE A SUS HORAS DE NOMBRAMIENTO.', { bold: true, size: 10.5 })
+                      pMat('* LAS ACTIVIDADES DEBERÁN ESTAR EN CONCORDANCIA CON PLAN E INFORME DE TRABAJO DE ACTIVIDADES', { bold: true, size: 10 }),
+                      pMat('* EL ÁREA SOMBREADA REPRESENTA EL HORARIO ACORDE A SUS HORAS DE NOMBRAMIENTO.', { bold: true, size: 10 })
                     ]
                   })
                 ]
               })
             ]
           }));
-          
+
+          // 3 tablas inferiores con anchos exactos en DXA (suma = 11240 DXA)
+          const COLS_INF = [450, 6740, 1350, 1460, 1240];
           ['ASIGNATURA(S) CURRICULAR(ES)', 'ACTIVIDADES DE FORTALECIMIENTO', 'ASIGNATURA(S) CURRICULAR(ES) DE POSGRADO'].forEach(tit => {
-            childrenDoc.push(new Paragraph({ spacing: { before: 35, after: 0 }, children: [] }));
+            childrenDoc.push(new Paragraph({ spacing: { before: 25, after: 0 }, children: [] }));
             childrenDoc.push(new Table({
-              width: { size: 100, type: WidthType.PERCENTAGE },
+              width: { size: 11240, type: WidthType.DXA },
+              columnWidths: COLS_INF,
               layout: TableLayoutType.FIXED,
               rows: [
                 new TableRow({
                   children: [
-                    cMat('', { width: 4, shading: 'D9D9D9' }),
-                    cMat(tit, { bold: true, width: 60, shading: 'D9D9D9' }),
-                    cMat('SEMESTRE', { bold: true, align: AlignmentType.CENTER, width: 12, shading: 'D9D9D9' }),
-                    cMat('GRUPO', { bold: true, align: AlignmentType.CENTER, width: 13, shading: 'D9D9D9' }),
-                    cMat('HORAS', { bold: true, align: AlignmentType.CENTER, width: 11, shading: 'D9D9D9' })
+                    cMat('', { dxa: COLS_INF[0], shading: 'D9D9D9' }),
+                    cMat(tit, { bold: true, dxa: COLS_INF[1], shading: 'D9D9D9' }),
+                    cMat('SEMESTRE', { bold: true, align: AlignmentType.CENTER, dxa: COLS_INF[2], shading: 'D9D9D9' }),
+                    cMat('GRUPO', { bold: true, align: AlignmentType.CENTER, dxa: COLS_INF[3], shading: 'D9D9D9' }),
+                    cMat('HORAS', { bold: true, align: AlignmentType.CENTER, dxa: COLS_INF[4], shading: 'D9D9D9' })
                   ]
                 }),
                 new TableRow({
                   children: [
-                    cMat(' ', { width: 4 }),
-                    cMat('', { width: 60 }),
-                    cMat('', { width: 12 }),
-                    cMat('', { width: 13 }),
-                    cMat('', { width: 11 })
+                    cMat(' ', { dxa: COLS_INF[0] }),
+                    cMat('', { dxa: COLS_INF[1] }),
+                    cMat('', { dxa: COLS_INF[2] }),
+                    cMat('', { dxa: COLS_INF[3] }),
+                    cMat('', { dxa: COLS_INF[4] })
                   ]
                 })
               ]
@@ -3344,6 +3364,8 @@ function formatearRangoDesdeDates(fechaIniISO, fechaFinISO) {
 
           return;
         }
+
+
 
   
         // HOJA GRUPAL LIMPIA
